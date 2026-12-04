@@ -1175,6 +1175,12 @@ const TrackingScreen = ({route}: any) => {
        <Text style={styles.sectionTitle}>활동 인사이트</Text>
        <Card style={styles.insightCard}>
          <Card.Content>
+           {history.length === 0 ? (
+             <Text style={styles.insightHint}>
+               활동을 한 번 기록해 저장하면 이곳에 주간 거리 추이, 연속 활동일, 주간 목표 달성률이 채워지고,
+               개인 최고 기록을 넘으면 알림이 뜹니다.
+             </Text>
+           ) : null}
            <View style={styles.insightTopRow}>
              <Text style={styles.insightLabel}>이번 주 거리</Text>
              <Text style={styles.insightBig}>{(week.thisWeek.distanceM / 1000).toFixed(1)}km</Text>
@@ -1299,6 +1305,10 @@ const TrackingScreen = ({route}: any) => {
           <Card.Content>
             <Text style={styles.emptyText}>
               {periodTitle}{'\uC5D0 \uC800\uC7A5\uB41C \uD65C\uB3D9 \uAE30\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.'}
+            </Text>
+            <Text style={styles.insightHint}>
+              위에서 활동을 시작하고 종료하면 기록이 저장됩니다. 저장한 기록의 '경로·구간·고도' 버튼을 누르면
+              경로 지도, 1km 구간 기록, 고도 그래프, GPX 내보내기(Pro)를 볼 수 있습니다.
             </Text>
           </Card.Content>
         </Card>
@@ -1634,6 +1644,7 @@ const styles = StyleSheet.create({
    photoTime: {fontSize: 11, color: '#555'},
    historyButtons: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'},
    insightCard: {marginHorizontal: 16, marginBottom: 8, elevation: 2},
+   insightHint: {fontSize: 13, color: '#666', lineHeight: 19, marginBottom: 8},
    insightTopRow: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline'},
    insightLabel: {fontSize: 14, color: '#666'},
    insightBig: {fontSize: 24, fontWeight: 'bold', color: '#2E7D32'},

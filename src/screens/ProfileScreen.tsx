@@ -18,7 +18,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import ProUpgradeModal from '../components/ProUpgradeModal';
-import {retryStore, usePro} from '../services/ProService';
+import {usePro} from '../services/ProService';
 import {loadActivitySummariesSafe} from '../services/ActivityStore';
 import {resolveAppFileUri, toStoredFileRef} from '../utils/appFiles';
 import {BackupError, exportBackup, pickBackup, restoreBackup} from '../utils/backup';
@@ -346,13 +346,6 @@ const ProfileScreen = ({navigation}: {navigation: any}) => {
     setUpgVisible(true);
   };
 
-  const retryMembership = async () => {
-    const ok = await retryStore();
-    if (!ok) {
-      Alert.alert('연결 실패', '스토어에 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
-    }
-  };
-
   const openMembership = () => {
     setUpgradeFeature(null);
     setUpgVisible(true);
@@ -503,7 +496,7 @@ const ProfileScreen = ({navigation}: {navigation: any}) => {
           <Text style={styles.name}>{user.name}</Text>
           {user.email ? <Text style={styles.email}>{user.email}</Text> : null}
 
-          {pro.isPro || pro.storeAvailable ? (
+          {/* 스토어 연결 상태와 상관없이 항상 같은 화면을 보여 준다 */}
           <View style={styles.badge}>
             <Icon
               name={pro.isPro ? 'crown' : 'account-outline'}
@@ -512,7 +505,6 @@ const ProfileScreen = ({navigation}: {navigation: any}) => {
             />
             <Text style={styles.badgeText}>{pro.isPro ? 'Hiker Pro 활성' : '일반 사용자'}</Text>
           </View>
-          ) : null}
 
           {pro.source === 'pass' && pro.passExpiresAt ? (
             <View style={styles.passBanner}>
@@ -543,15 +535,10 @@ const ProfileScreen = ({navigation}: {navigation: any}) => {
         <View style={styles.card}>
           <View style={styles.cardHead}>
             <Text style={styles.cardTitle}>멤버십</Text>
-            {pro.storeAvailable || pro.isPro ? (
-              <TouchableOpacity onPress={openMembership}>
-                <Text style={styles.cardLink}>{pro.isPro ? '관리' : 'Pro 알아보기'}</Text>
-              </TouchableOpacity>
-            ) : (
-              <TouchableOpacity onPress={retryMembership} disabled={!pro.ready || pro.busy}>
-                <Text style={styles.cardLink}>{pro.ready ? '다시 시도' : '불러오는 중...'}</Text>
-              </TouchableOpacity>
-            )}
+            {/* 'Pro 알아보기'는 항상 보인다. 상품을 못 불러온 경우 안내 창 안에서 '다시 시도'를 보여 준다 */}
+            <TouchableOpacity onPress={openMembership}>
+              <Text style={styles.cardLink}>{pro.isPro ? '관리' : 'Pro 알아보기'}</Text>
+            </TouchableOpacity>
           </View>
           <Text style={styles.cardDesc}>
             {pro.isPro
