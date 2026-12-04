@@ -43,5 +43,17 @@ target 'HikerPro' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # Xcode 27 부터는 iOS 15.0 보다 낮은 최소 버전을 오류로 처리한다.
+    # 일부 라이브러리의 리소스·개인정보 번들 타깃이 9.0~13.4 로 남아 있어 보관(Archive)이 바로 실패했다.
+    # 앱과 같은 최소 버전(min_ios_version_supported)보다 낮은 타깃은 모두 그 값으로 올린다.
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |build_config|
+        current = build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        if current.nil? || Gem::Version.new(current) < Gem::Version.new(min_ios_version_supported)
+          build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_ios_version_supported
+        end
+      end
+    end
   end
 end
