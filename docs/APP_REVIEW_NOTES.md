@@ -43,8 +43,6 @@ A screen recording of every feature: <링크를 넣으세요>
 
 ## 2. Resolution Center 답변
 
-`[ ]` 문단은 예전에 관리자 화면이 들어 있던 빌드를 TestFlight나 심사에 올린 적이 있을 때만 남긴다.
-
 ```
 Hello,
 
@@ -55,8 +53,6 @@ HIKER PRO has no hidden features. It has no server, no remote configuration, no 
 In the new build we made this easier to check:
 - Profile tab > first row "앱 기능 안내 (Feature guide)" now lists every feature in Korean and English, where to find it, and whether it is free or Pro.
 - We removed unused prototype source files (a restaurant/coupon sample) that were never reachable in the app.
-
-[An earlier internal build contained a developer test screen, opened by long-pressing the profile photo on registered devices, that could turn on Pro without a purchase. We removed it completely on November 5, 2026. It is not in version 1.4.0, and Pro can now only be unlocked through App Store in-app purchases.]
 
 The App Review notes describe how to reach each feature, and we attached a screen recording that walks through all of them. Pro features (detailed stats, backup/restore, GPX export) are unlocked with the in-app purchases at Profile > 멤버십 > "Pro 알아보기"; please use a Sandbox account.
 
