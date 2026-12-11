@@ -20,16 +20,11 @@ import {
   usePro,
   type StorePlan,
 } from '../services/ProService';
+import {PRO_FEATURES} from '../utils/featureGuide';
 
 const PRIVACY_POLICY_URL = 'https://zoomuc-cell.github.io/HIKER-PRO/privacy_policy.html';
 // Apple 표준 이용약관(EULA)
 const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
-
-export const PRO_FEATURES = [
-  {icon: 'chart-bar', title: '상세 통계', desc: '월별·연도별 거리·고도·시간, 개인 최고 기록'},
-  {icon: 'map-marker-path', title: 'GPX 경로 내보내기', desc: '다른 등산 앱·지도에서 경로 열기'},
-  {icon: 'cloud-upload-outline', title: '기록 백업·복원', desc: '기기를 바꿔도 활동 기록 유지'},
-];
 
 const formatDate = (time: number) => {
   const d = new Date(time);

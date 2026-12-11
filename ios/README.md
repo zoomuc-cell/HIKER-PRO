@@ -59,7 +59,7 @@ Xcode에서:
 - **예시 데이터 화면 제거**: 맛집·쿠폰 탭(가상의 가게·전화번호·쿠폰)은 출시 버전에서 뺐습니다 (가이드라인 2.1, 2.3). 실제 제휴 데이터가 생기면 `App.tsx`에 다시 넣으세요. QR 스캐너(react-native-camera)도 iOS에 넣지 않아 마이크 권한 문구가 필요 없습니다.
 - **숨겨진 관리자 화면 제거**: 결제 없이 Pro를 켜던 관리자 화면은 지웠습니다. 결제 테스트는 TestFlight 샌드박스 계정으로 하세요.
 - **App Store Connect 개인정보 항목**: 데이터가 기기 밖으로 전송되지 않으므로 "데이터를 수집하지 않음"을 선택할 수 있습니다.
-- **심사 메모**: "Location is used in the background only while the user is recording an activity started with the Start button on the Activity tab. It stops when the activity ends. No account or login is required. Pro features can be bought with the in-app purchases in Profile > Membership."
+- **심사 메모**: 영어 원문과 Resolution Center 답변은 `docs/APP_REVIEW_NOTES.md`. 앱 안의 '프로필 > 앱 기능 안내'와 같은 내용이어야 한다.
 - **개인정보처리방침 URL**: `https://zoomuc-cell.github.io/HIKER-PRO/privacy_policy.html` (PR #1을 main에 병합해야 새 내용이 반영됩니다)
 - **앱 아이콘**: `Images.xcassets/AppIcon.appiconset/AppIcon-1024.png` (1024×1024, 투명 배경 없이)
 
