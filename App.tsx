@@ -13,8 +13,8 @@ import {
 import {Provider as PaperProvider} from 'react-native-paper';
 
 // Screens
-// 맛집·쿠폰 화면(RestaurantListScreen, CouponScreen)은 예시 데이터뿐이라 출시 버전에서 뺐다.
-// 실제 제휴 가게 데이터가 생기면 다시 탭에 넣는다.
+// 맛집·쿠폰 화면은 예시 데이터뿐이라 코드에서 지웠다 (출시 빌드에 들어가지 않던 미사용 파일).
+// 실제 제휴 가게 기능을 만들면 새로 설계해 보이는 탭으로 넣는다.
 import HomeScreen from './src/screens/HomeScreen';
 import MapScreen from './src/screens/MapScreen';
 import ProfileScreen from './src/screens/ProfileScreen';

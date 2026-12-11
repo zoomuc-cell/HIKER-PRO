@@ -18,6 +18,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {launchImageLibrary, launchCamera} from 'react-native-image-picker';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import ProUpgradeModal from '../components/ProUpgradeModal';
+import FeatureGuideModal from '../components/FeatureGuideModal';
 import {usePro} from '../services/ProService';
 import {loadActivitySummariesSafe} from '../services/ActivityStore';
 import {resolveAppFileUri, toStoredFileRef} from '../utils/appFiles';
@@ -116,6 +117,7 @@ const ProfileScreen = ({navigation}: {navigation: any}) => {
 
   const [privacyVisible, setPrivacyVisible] = useState(false);
   const [helpVisible, setHelpVisible] = useState(false);
+  const [guideVisible, setGuideVisible] = useState(false);
 
   const [contactVisible, setContactVisible] = useState(false);
   const [contactName, setContactName] = useState('');
@@ -412,6 +414,13 @@ const ProfileScreen = ({navigation}: {navigation: any}) => {
   };
 
   const menuItems = [
+    {
+      key: 'guide',
+      icon: 'compass-outline',
+      title: '앱 기능 안내 (Feature guide)',
+      sub: '모든 기능과 들어가는 길, 무료·Pro 구분',
+      onPress: () => setGuideVisible(true),
+    },
     {
       key: 'edit',
       icon: 'account-edit-outline',
@@ -757,6 +766,8 @@ const ProfileScreen = ({navigation}: {navigation: any}) => {
           </View>
         </View>
       </Modal>
+
+      <FeatureGuideModal visible={guideVisible} onClose={() => setGuideVisible(false)} />
 
       <ProUpgradeModal
         visible={upgVisible}

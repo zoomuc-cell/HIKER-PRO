@@ -282,22 +282,6 @@ const styles = StyleSheet.create({
     shadowRadius: 3.84,
     elevation: 5,
   },
-  restaurantBadge: {
-    position: 'absolute',
-    top: 80,
-    left: 20,
-    backgroundColor: '#FF5722',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  badgeText: {
-    color: 'white',
-    fontWeight: 'bold',
-    marginLeft: 6,
-  },
 });
 
 export default MapScreen;
