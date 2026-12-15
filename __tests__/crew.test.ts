@@ -1,4 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
+import {crewErrorMessage} from '../src/utils/crewErrors';
 import {
   buildCrewInviteMessage,
   buildCrewInviteUrl,
@@ -98,9 +99,7 @@ describe('crew activity upload', () => {
   });
 });
 
-import {crewErrorMessage} from '../src/utils/crewErrors';
-
-describe('crew error messages', () => {
+describe('crew error messages (review feedback)', () => {
   it('maps server errors to Korean text', () => {
     expect(crewErrorMessage({message: 'invite code is invalid or expired'})).toContain('초대 코드');
     expect(crewErrorMessage({message: 'new row violates row-level security policy for table "posts"'})).toBe('이 크루에서 할 수 없는 일이에요.');
@@ -144,5 +143,14 @@ describe('crew formatting', () => {
     expect(isOpenChatUrl('https://open.kakao.com/o/gAbC123')).toBe(true);
     expect(isOpenChatUrl('https://evil.example.com/o/gAbC123')).toBe(false);
     expect(isOpenChatUrl('http://open.kakao.com/o/gAbC123')).toBe(false);
+  });
+});
+
+describe('crew error messages (review feedback)', () => {
+  it('explains a repeated report', () => {
+    expect(
+      crewErrorMessage({message: 'duplicate key value violates unique constraint "reports_one_per_reporter"'}),
+    ).toBe('이미 신고했어요. 운영자가 확인 중입니다.');
+    expect(crewErrorMessage({message: 'crew is full'})).toBe('크루 정원이 찼어요.');
   });
 });

@@ -138,4 +138,29 @@ select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002');
 select pg_temp.check((select count(*) from storage.objects) = 0, '내보내진 사람은 크루 사진을 못 본다');
 select pg_temp.expect_error($q$insert into storage.objects (bucket_id, name) values ('crew-photos', (select v from pg_temp.ids where k='crew') || '/bbbbbbbb-0000-0000-0000-000000000002/y.jpg')$q$, '내보내진 사람은 사진을 못 올린다');
 
+-- 12. 신고 3명이 쌓이면 글이 자동으로 숨는다 (같은 사람의 중복 신고는 안 된다)
+reset role;
+insert into auth.users values ('eeeeeeee-0000-0000-0000-000000000005'), ('ffffffff-0000-0000-0000-000000000006');
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
+insert into pg_temp.ids select 'post_a', (select id from posts where author_id = auth.uid() limit 1);
+reset role;
+select pg_temp.check((select crew_member_limit((select v::uuid from pg_temp.ids where k='crew'))) = 15, '무료 크루 정원은 15명');
+select pg_temp.as_user('dddddddd-0000-0000-0000-000000000004');
+insert into reports (reporter_id, crew_id, target_type, target_id, reason)
+  select auth.uid(), (select v::uuid from pg_temp.ids where k='crew'), 'post', (select v::uuid from pg_temp.ids where k='post_a'), 'spam';
+select pg_temp.expect_error($q$insert into reports (reporter_id, target_type, target_id, reason) select auth.uid(), 'post', (select v::uuid from pg_temp.ids where k='post_a'), 'spam'$q$, '같은 글을 두 번 신고할 수 없다');
+select pg_temp.as_user('eeeeeeee-0000-0000-0000-000000000005');
+insert into reports (reporter_id, target_type, target_id, reason) select auth.uid(), 'post', (select v::uuid from pg_temp.ids where k='post_a'), 'spam';
+select pg_temp.as_user('dddddddd-0000-0000-0000-000000000004');
+select pg_temp.check((select count(*) from posts where id = (select v::uuid from pg_temp.ids where k='post_a')) = 1, '신고 2명까지는 글이 보인다');
+select pg_temp.as_user('ffffffff-0000-0000-0000-000000000006');
+insert into reports (reporter_id, target_type, target_id, reason) select auth.uid(), 'post', (select v::uuid from pg_temp.ids where k='post_a'), 'abuse';
+select pg_temp.as_user('dddddddd-0000-0000-0000-000000000004');
+select pg_temp.check((select count(*) from posts where id = (select v::uuid from pg_temp.ids where k='post_a')) = 0, '신고 3명이면 글이 숨는다');
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
+select pg_temp.check((select count(*) from posts where id = (select v::uuid from pg_temp.ids where k='post_a')) = 0, '글쓴이에게도 숨는다');
+update posts set hidden_at = null where author_id = auth.uid();
+reset role;
+select pg_temp.check((select hidden_at is not null from posts where id = (select v::uuid from pg_temp.ids where k='post_a')), '앱에서 숨김을 풀 수 없다');
+
 \echo ALL CREW RLS TESTS PASSED

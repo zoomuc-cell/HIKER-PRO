@@ -16,6 +16,7 @@ const MESSAGES: [RegExp, string][] = [
   [/tier can only be changed/i, '크루 등급은 결제로만 바뀝니다.'],
   [/row-level security|permission denied|violates row-level/i, '이 크루에서 할 수 없는 일이에요.'],
   [/char_length|check constraint/i, '입력한 내용의 길이나 형식을 확인해 주세요.'],
+  [/reports_one_per_reporter/i, '이미 신고했어요. 운영자가 확인 중입니다.'],
   [/duplicate key/i, '이미 있는 항목이에요.'],
   [/Network request failed|Failed to fetch|fetch failed/i, '인터넷 연결을 확인해 주세요.'],
 ];

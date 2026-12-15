@@ -95,7 +95,7 @@ const CrewCreateScreen = ({navigation}: any) => {
         <TouchableOpacity style={[s.primary, busy && s.disabled]} disabled={busy} onPress={submit}>
           <Text style={s.primaryText}>{busy ? '만드는 중…' : '크루 만들기'}</Text>
         </TouchableOpacity>
-        <Text style={s.hint}>무료 크루는 30명까지, 크루 프리미엄(월 9,900원)은 300명까지 함께할 수 있어요.</Text>
+        <Text style={s.hint}>무료 크루는 15명까지, 크루 프리미엄(월 9,900원)은 300명까지 함께할 수 있어요.</Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
