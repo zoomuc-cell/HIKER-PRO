@@ -44,6 +44,7 @@ export type CrewEvent = {
   capacity: number | null;
   fee_note: string | null;
   canceled: boolean;
+  web_token?: string | null;
 };
 
 export type CrewPost = {
@@ -348,6 +349,26 @@ export const listRsvps = async (eventId: string) =>
       .eq('event_id', eventId)
       .order('updated_at'),
   ) as any[];
+
+export const listGuestRsvps = async (eventId: string) =>
+  unwrap(
+    await crewClient()
+      .from('event_guest_rsvps')
+      .select('guest_key, name, answer, updated_at')
+      .eq('event_id', eventId)
+      .order('updated_at'),
+  ) as {guest_key: string; name: string; answer: RsvpAnswer; updated_at: string}[];
+
+export const removeGuestRsvp = async (eventId: string, guestKey: string) => {
+  unwrap(await crewClient().from('event_guest_rsvps').delete().eq('event_id', eventId).eq('guest_key', guestKey));
+};
+
+export const createEventWebLink = async (eventId: string): Promise<string> =>
+  unwrap(await crewClient().rpc('create_event_web_link', {p_event: eventId})) as string;
+
+export const disableEventWebLink = async (eventId: string) => {
+  unwrap(await crewClient().rpc('disable_event_web_link', {p_event: eventId}));
+};
 
 export const rsvp = async (eventId: string, answer: 'going' | 'not_going' | 'maybe'): Promise<RsvpAnswer> =>
   unwrap(await crewClient().rpc('rsvp', {p_event: eventId, p_answer: answer})) as RsvpAnswer;

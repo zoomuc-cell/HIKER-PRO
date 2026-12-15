@@ -27,7 +27,7 @@ begin
   raise notice 'ok  %', label;
 end $$;
 create table pg_temp.ids (k text primary key, v text);
-grant all on pg_temp.ids to authenticated;
+grant all on pg_temp.ids to authenticated, anon;
 
 -- 1. 프로필
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
@@ -162,5 +162,37 @@ select pg_temp.check((select count(*) from posts where id = (select v::uuid from
 update posts set hidden_at = null where author_id = auth.uid();
 reset role;
 select pg_temp.check((select hidden_at is not null from posts where id = (select v::uuid from pg_temp.ids where k='post_a')), '앱에서 숨김을 풀 수 없다');
+
+-- 13. 앱 없이 웹 응답: 정원은 앱·웹 합쳐 세고, 자리가 나면 대기자가 순서대로 참석
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
+insert into crew_events (crew_id, title, starts_at, capacity, created_by)
+  values ((select v::uuid from pg_temp.ids where k='crew'), '웹 응답 시험 산행', now() + interval '3 days', 2, auth.uid());
+insert into pg_temp.ids select 'ev2', id from crew_events where title = '웹 응답 시험 산행';
+select pg_temp.check(rsvp((select v::uuid from pg_temp.ids where k='ev2'), 'going') = 'going', '클럽장 참석 (1/2)');
+insert into pg_temp.ids select 'tok', create_event_web_link((select v::uuid from pg_temp.ids where k='ev2'));
+select pg_temp.check(create_event_web_link((select v::uuid from pg_temp.ids where k='ev2')) = (select v from pg_temp.ids where k='tok'), '웹 링크는 한 번 만들면 같은 값');
+select pg_temp.as_user('');
+reset role; set role anon;
+select pg_temp.check((web_event_preview((select v from pg_temp.ids where k='tok')) ->> 'going')::int = 1, '웹에서 일정과 참석 수를 본다');
+select pg_temp.check(web_rsvp((select v from pg_temp.ids where k='tok'), 'guest-key-0000000001', '철수', 'going') = 'going', '웹 손님 참석 (2/2)');
+select pg_temp.check(web_rsvp((select v from pg_temp.ids where k='tok'), 'guest-key-0000000002', '영희', 'going') = 'waitlist', '정원이 차면 웹 손님도 대기');
+select pg_temp.check(web_event_preview((select v from pg_temp.ids where k='tok'), 'guest-key-0000000002') ->> 'my_answer' = 'waitlist', '웹 손님은 자기 응답을 다시 본다');
+select pg_temp.check(web_event_preview('AAAAAAAAAAAA') is null, '없는 링크는 아무것도 안 보인다');
+select pg_temp.expect_error($q$select web_rsvp('AAAAAAAAAAAA', 'guest-key-0000000003', '민수', 'going')$q$, '없는 링크로는 응답 못 한다');
+select pg_temp.expect_error($q$select web_rsvp((select v from pg_temp.ids where k='tok'), 'short', '민수', 'going')$q$, '이상한 손님 키는 거절');
+select pg_temp.expect_error($q$select count(*) from event_guest_rsvps$q$, '로그인 안 한 사람은 응답 목록을 못 본다');
+select pg_temp.expect_error($q$select rsvp((select v::uuid from pg_temp.ids where k='ev2'), 'going')$q$, '로그인 안 한 사람은 앱 응답 함수를 못 부른다');
+select pg_temp.expect_error($q$select create_event_web_link((select v::uuid from pg_temp.ids where k='ev2'))$q$, '로그인 안 한 사람은 링크를 못 만든다');
+reset role;
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
+select rsvp((select v::uuid from pg_temp.ids where k='ev2'), 'not_going');
+select pg_temp.check((select answer from event_guest_rsvps where name = '영희') = 'going', '클럽장이 빠지면 웹 대기자가 참석으로');
+select pg_temp.as_user('dddddddd-0000-0000-0000-000000000004');
+select pg_temp.check((select count(*) from event_guest_rsvps) = 2, '회원은 웹 응답을 본다');
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
+select disable_event_web_link((select v::uuid from pg_temp.ids where k='ev2'));
+reset role; set role anon;
+select pg_temp.check(web_event_preview((select v from pg_temp.ids where k='tok')) is null, '링크를 끄면 웹에서 안 보인다');
+reset role;
 
 \echo ALL CREW RLS TESTS PASSED

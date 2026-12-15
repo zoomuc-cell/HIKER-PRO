@@ -154,3 +154,21 @@ describe('crew error messages (review feedback)', () => {
     expect(crewErrorMessage({message: 'crew is full'})).toBe('클럽 정원이 찼어요.');
   });
 });
+
+import {buildEventWebMessage, buildEventWebUrl} from '../src/utils/crewLinks';
+
+describe('web RSVP links', () => {
+  it('builds a link only from an https base and a 12-character token', () => {
+    expect(buildEventWebUrl('https://example.com/club/e', 'AbCdEfGh_-12')).toBe('https://example.com/club/e?t=AbCdEfGh_-12');
+    expect(buildEventWebUrl('', 'AbCdEfGh_-12')).toBeNull();
+    expect(buildEventWebUrl('http://example.com/e', 'AbCdEfGh_-12')).toBeNull();
+    expect(buildEventWebUrl('https://example.com/e', 'short')).toBeNull();
+  });
+
+  it('writes a KakaoTalk-ready message', () => {
+    const text = buildEventWebMessage('청계산 새벽회', '토요 산행', '12월 20일 (일) 07:30', 'https://e.com/e?t=AbCdEfGh_-12');
+    expect(text).toContain('[청계산 새벽회] 토요 산행');
+    expect(text).toContain('앱이 없어도 됩니다');
+    expect(text.endsWith('https://e.com/e?t=AbCdEfGh_-12')).toBe(true);
+  });
+});

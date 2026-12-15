@@ -1,9 +1,22 @@
 // 일정 상세: 시간·장소·정원, 참석/미정/불참, 참석자와 대기자. 정원이 차면 서버가 대기로 돌린다.
 import React, {useCallback, useState} from 'react';
-import {ActivityIndicator, Alert, ScrollView, Text, TouchableOpacity, View} from 'react-native';
+import {ActivityIndicator, Alert, ScrollView, Share, Text, TouchableOpacity, View} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import {CrewEvent, cancelEvent, getEvent, getSession, listMyCrews, listRsvps, rsvp} from '../../services/CrewService';
+import {
+  CrewEvent,
+  cancelEvent,
+  createEventWebLink,
+  getEvent,
+  getSession,
+  listGuestRsvps,
+  listMyCrews,
+  listRsvps,
+  removeGuestRsvp,
+  rsvp,
+} from '../../services/CrewService';
+import {WEB_RSVP_BASE} from '../../config/crewServer';
+import {buildEventWebMessage, buildEventWebUrl} from '../../utils/crewLinks';
 import {formatDday, formatEventWhen} from '../../utils/crewFormat';
 import {useCrewBack} from './useCrewBack';
 import {GREEN, INK, MUTED, crewStyles as s} from './crewStyles';
@@ -22,6 +35,7 @@ const CrewEventScreen = ({navigation, route}: any) => {
   const [rsvps, setRsvps] = useState<any[]>([]);
   const [myId, setMyId] = useState('');
   const [isStaff, setIsStaff] = useState(false);
+  const [clubName, setClubName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -33,10 +47,28 @@ const CrewEventScreen = ({navigation, route}: any) => {
     try {
       const session = await getSession();
       setMyId(session?.user.id || '');
-      const [ev, rs, mine] = await Promise.all([getEvent(eventId), listRsvps(eventId), listMyCrews()]);
+      const [ev, rs, guests, mine] = await Promise.all([
+        getEvent(eventId),
+        listRsvps(eventId),
+        listGuestRsvps(eventId),
+        listMyCrews(),
+      ]);
       setEvent(ev);
-      setRsvps(rs);
+      // 앱 회원과 웹 손님을 한 명단으로. 웹 손님은 이름 뒤에 (웹) 을 붙인다.
+      const merged = [
+        ...rs.map(r => ({...r, key: `u:${r.user_id}`})),
+        ...guests.map(g => ({
+          user_id: null,
+          guest_key: g.guest_key,
+          answer: g.answer,
+          updated_at: g.updated_at,
+          profiles: {nickname: `${g.name} (웹)`},
+          key: `g:${g.guest_key}`,
+        })),
+      ].sort((a, b) => a.updated_at.localeCompare(b.updated_at));
+      setRsvps(merged);
       const me = mine.find(c => c.id === crewId);
+      setClubName(me?.name || '');
       setIsStaff(me?.role === 'leader' || me?.role === 'staff');
       if (ev) {
         navigation.setOptions({title: ev.title});
@@ -66,6 +98,33 @@ const CrewEventScreen = ({navigation, route}: any) => {
       setBusy(false);
     }
   };
+
+  const shareWebLink = async () => {
+    if (!event) {
+      return;
+    }
+    try {
+      const token = await createEventWebLink(event.id);
+      const url = buildEventWebUrl(WEB_RSVP_BASE, token);
+      if (!url) {
+        Alert.alert('웹 응답 링크', '웹 응답 페이지 주소가 아직 설정되지 않았어요.');
+        return;
+      }
+      await Share.share({message: buildEventWebMessage(clubName, event.title, formatEventWhen(event.starts_at), url)});
+    } catch (e: any) {
+      Alert.alert('웹 응답 링크', e?.message || '링크를 만들지 못했습니다.');
+    }
+  };
+
+  const confirmRemoveGuest = (guestKey: string, name: string) =>
+    Alert.alert('웹 응답 지우기', `${name} 님의 응답을 지울까요?`, [
+      {text: '취소', style: 'cancel'},
+      {
+        text: '지우기',
+        style: 'destructive',
+        onPress: () => removeGuestRsvp(eventId, guestKey).then(load, () => {}),
+      },
+    ]);
 
   const confirmCancel = () =>
     Alert.alert('일정 취소', '이 일정을 취소할까요? 회원 목록에서 사라집니다.', [
@@ -138,17 +197,17 @@ const CrewEventScreen = ({navigation, route}: any) => {
       )}
 
       <Text style={s.section}>참석 {going.length}명</Text>
-      <Names rows={going} myId={myId} empty="아직 참석자가 없습니다." />
+      <Names rows={going} myId={myId} empty="아직 참석자가 없습니다." onRemoveGuest={isStaff ? confirmRemoveGuest : undefined} />
       {waiting.length > 0 && (
         <>
           <Text style={s.section}>대기 {waiting.length}명</Text>
-          <Names rows={waiting} myId={myId} />
+          <Names rows={waiting} myId={myId} onRemoveGuest={isStaff ? confirmRemoveGuest : undefined} />
         </>
       )}
       {maybe.length > 0 && (
         <>
           <Text style={s.section}>미정 {maybe.length}명</Text>
-          <Names rows={maybe} myId={myId} />
+          <Names rows={maybe} myId={myId} onRemoveGuest={isStaff ? confirmRemoveGuest : undefined} />
         </>
       )}
 
@@ -156,6 +215,15 @@ const CrewEventScreen = ({navigation, route}: any) => {
         <Icon name="walk" size={20} color="#FFF" />
         <Text style={s.primaryText}>활동 기록 열기</Text>
       </TouchableOpacity>
+      {isStaff && !!WEB_RSVP_BASE && (
+        <>
+          <TouchableOpacity style={s.secondary} onPress={shareWebLink}>
+            <Icon name="link-variant" size={18} color={GREEN} />
+            <Text style={s.secondaryText}>앱 없이 응답하는 링크 보내기</Text>
+          </TouchableOpacity>
+          <Text style={s.hint}>카톡방에 올리면 앱이 없는 회원도 이름만 적고 참석 여부를 고를 수 있어요.</Text>
+        </>
+      )}
       {isStaff && (
         <TouchableOpacity style={s.secondary} onPress={confirmCancel}>
           <Text style={[s.secondaryText, {marginLeft: 0}]}>일정 취소</Text>
@@ -172,18 +240,33 @@ const Info = ({icon, text}: {icon: string; text: string}) => (
   </View>
 );
 
-const Names = ({rows, myId, empty}: {rows: any[]; myId: string; empty?: string}) =>
+// 운영진은 웹 손님 이름을 길게 눌러 장난 응답을 지울 수 있다
+const Names = ({
+  rows,
+  myId,
+  empty,
+  onRemoveGuest,
+}: {
+  rows: any[];
+  myId: string;
+  empty?: string;
+  onRemoveGuest?: (guestKey: string, name: string) => void;
+}) =>
   rows.length === 0 ? (
     <Text style={s.empty}>{empty}</Text>
   ) : (
     <View style={s.chips}>
       {rows.map(r => (
-        <View key={r.user_id} style={s.chip}>
+        <TouchableOpacity
+          key={r.key}
+          style={s.chip}
+          disabled={!(r.guest_key && onRemoveGuest)}
+          onLongPress={() => r.guest_key && onRemoveGuest?.(r.guest_key, r.profiles?.nickname || '')}>
           <Text style={s.chipText}>
             {r.profiles?.nickname || '회원'}
-            {r.user_id === myId ? ' (나)' : ''}
+            {r.user_id && r.user_id === myId ? ' (나)' : ''}
           </Text>
-        </View>
+        </TouchableOpacity>
       ))}
     </View>
   );

@@ -54,3 +54,22 @@ export const buildCrewInviteMessage = (crewName: string, code: string) =>
     '',
     `링크가 열리지 않으면 앱의 클럽 탭 > 초대 코드 입력에 ${normalizeInviteCode(code)} 를 넣어 주세요.`,
   ].join('\n');
+
+// 웹 참석 응답 링크: {base}?t={12자 토큰}
+export const WEB_TOKEN_RE = /^[A-Za-z0-9_-]{12}$/;
+
+export const buildEventWebUrl = (base: string, token: string): string | null => {
+  if (!/^https:\/\/[^\s?#]+$/.test(base) || !WEB_TOKEN_RE.test(token)) {
+    return null;
+  }
+  return `${base}?t=${token}`;
+};
+
+export const buildEventWebMessage = (clubName: string, title: string, when: string, url: string) =>
+  [
+    `[${clubName}] ${title}`,
+    when,
+    '',
+    '아래 링크에서 이름만 적고 참석 여부를 눌러 주세요. 앱이 없어도 됩니다.',
+    url,
+  ].join('\n');
