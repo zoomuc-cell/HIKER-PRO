@@ -78,7 +78,7 @@ const CrewJoinScreen = ({navigation, route}: any) => {
       if (status === 'active') {
         navigation.navigate('CrewHome', {crewId: preview.crew_id});
       } else {
-        Alert.alert('가입 신청을 보냈어요', '리더가 승인하면 클럽 탭에 나타납니다.');
+        Alert.alert('가입 신청을 보냈어요', '클럽장이 승인하면 클럽 탭에 나타납니다.');
         setPreview(null);
         setCode('');
         navigation.navigate('Crew');
@@ -143,7 +143,7 @@ const CrewJoinScreen = ({navigation, route}: any) => {
             </Text>
           </TouchableOpacity>
           {preview.join_policy === 'approval' && (
-            <Text style={s.hint}>리더가 승인하면 클럽 탭에 나타납니다.</Text>
+            <Text style={s.hint}>클럽장이 승인하면 클럽 탭에 나타납니다.</Text>
           )}
         </View>
       )}

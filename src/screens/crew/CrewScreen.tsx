@@ -32,7 +32,7 @@ import {GREEN, crewStyles as s} from './crewStyles';
 
 type Stage = 'loading' | 'no-server' | 'login' | 'profile' | 'ready';
 
-const ROLE_LABEL = {leader: '리더', staff: '운영진', member: ''} as const;
+const ROLE_LABEL = {leader: '클럽장', staff: '운영진', member: ''} as const;
 
 const CrewScreen = ({navigation}: any) => {
   const [stage, setStage] = useState<Stage>('loading');

@@ -45,7 +45,7 @@ type Filter = 'all' | 'notice' | 'review' | 'photo';
 const TABS: {value: Tab; label: string}[] = [
   {value: 'events', label: '일정'},
   {value: 'board', label: '게시판'},
-  {value: 'members', label: '멤버'},
+  {value: 'members', label: '회원'},
 ];
 const FILTERS: {value: Filter; label: string}[] = [
   {value: 'all', label: '전체'},
@@ -321,7 +321,7 @@ const CrewHomeScreen = ({navigation, route}: any) => {
               ))}
             </>
           )}
-          <Text style={s.section}>멤버 {activeMembers.length}명</Text>
+          <Text style={s.section}>회원 {activeMembers.length}명</Text>
           {activeMembers.map(m => (
             <View key={m.user_id} style={[s.card, s.row]}>
               <Icon name="account-circle" size={32} color="#90A4AE" />
@@ -331,7 +331,7 @@ const CrewHomeScreen = ({navigation, route}: any) => {
               </Text>
               {m.role !== 'member' && (
                 <View style={s.badge}>
-                  <Text style={s.badgeText}>{m.role === 'leader' ? '리더' : '운영진'}</Text>
+                  <Text style={s.badgeText}>{m.role === 'leader' ? '클럽장' : '운영진'}</Text>
                 </View>
               )}
             </View>

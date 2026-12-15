@@ -11,7 +11,7 @@ import {crewStyles as s} from './crewStyles';
 export const LAUNCH_CREW_KINDS: CrewKind[] = ['hiking', 'walking', 'cycling'];
 const KINDS = LAUNCH_CREW_KINDS.map(value => ({value, label: CREW_KIND_LABEL[value]}));
 const POLICIES: {value: JoinPolicy; label: string}[] = [
-  {value: 'approval', label: '리더 승인 후 가입'},
+  {value: 'approval', label: '클럽장 승인 후 가입'},
   {value: 'invite', label: '초대 링크로 바로 가입'},
 ];
 

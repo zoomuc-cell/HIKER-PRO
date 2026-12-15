@@ -10,7 +10,7 @@ const MESSAGES: [RegExp, string][] = [
   [/only crew staff|only the leader/i, '클럽장이나 운영진만 할 수 있어요.'],
   [/the leader cannot be removed/i, '클럽장은 내보낼 수 없어요. 먼저 클럽장을 넘겨 주세요.'],
   [/staff limit reached/i, '운영진 수가 한도에 찼어요.'],
-  [/not an active member|not a member/i, '클럽 멤버가 아니에요.'],
+  [/not an active member|not a member/i, '클럽 회원이 아니에요.'],
   [/event is canceled/i, '취소된 일정이에요.'],
   [/not allowed to delete/i, '지울 수 있는 권한이 없어요.'],
   [/tier can only be changed/i, '클럽 등급은 결제로만 바뀝니다.'],
