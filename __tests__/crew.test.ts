@@ -1,0 +1,110 @@
+import {describe, expect, it} from '@jest/globals';
+import {
+  buildCrewInviteMessage,
+  buildCrewInviteUrl,
+  isCrewJoinUrl,
+  normalizeInviteCode,
+  parseCrewJoinUrl,
+} from '../src/utils/crewLinks';
+import {
+  buildCrewActivityUpload,
+  distanceMeters,
+  hideRouteEnds,
+  thinPoints,
+} from '../src/utils/crewRecord';
+
+describe('crew invite links', () => {
+  it('normalizes hand-typed codes', () => {
+    expect(normalizeInviteCode(' abc-234 ')).toBe('ABC234');
+    expect(normalizeInviteCode('ABC23')).toBeNull();
+    expect(normalizeInviteCode('ABCO34')).toBeNull(); // O 는 코드에 없는 글자
+    expect(normalizeInviteCode(123456)).toBeNull();
+  });
+
+  it('round-trips a link', () => {
+    const url = buildCrewInviteUrl('abc234');
+    expect(url).toBe('hikerpro://crew/join?code=ABC234');
+    expect(isCrewJoinUrl(url)).toBe(true);
+    expect(parseCrewJoinUrl(url)).toBe('ABC234');
+  });
+
+  it('rejects other or broken links', () => {
+    expect(isCrewJoinUrl('hikerpro://plan/import?v=1')).toBe(false);
+    expect(parseCrewJoinUrl('https://evil.example/crew/join?code=ABC234')).toBeNull();
+    expect(parseCrewJoinUrl('hikerpro://crew/join?code=%E0%A4%A')).toBeNull();
+    expect(parseCrewJoinUrl('hikerpro://crew/join?code=<script>')).toBeNull();
+    expect(parseCrewJoinUrl('hikerpro://crew/join?x=1&code=zzz999')).toBe('ZZZ999');
+    expect(parseCrewJoinUrl('hikerpro://crew/join?code=ABC234' + 'x'.repeat(400))).toBeNull();
+  });
+
+  it('puts the link and the code in the invite message', () => {
+    const text = buildCrewInviteMessage('청계산 새벽회', 'abc234');
+    expect(text).toContain('hikerpro://crew/join?code=ABC234');
+    expect(text).toContain('ABC234 를');
+    expect(text).toContain('청계산 새벽회');
+  });
+});
+
+// 위도 0.001도 ≈ 111m 인 직선 경로
+const line = (n: number) =>
+  Array.from({length: n}, (_, i) => ({latitude: 37.4 + i * 0.001, longitude: 127.05, altitude: 100 + i, timestamp: i}));
+
+describe('crew activity upload', () => {
+  it('hides points near the start and the end', () => {
+    const pts = line(31); // 약 3.3km
+    const hidden = hideRouteEnds(pts, 500);
+    hidden.forEach(p => {
+      expect(distanceMeters(p, pts[0])).toBeGreaterThan(500);
+      expect(distanceMeters(p, pts[30])).toBeGreaterThan(500);
+    });
+    expect(hidden.length).toBe(31 - 5 * 2);
+  });
+
+  it('hides a loop route that comes back home entirely near home', () => {
+    const out = line(11);
+    const loop = [...out, ...out.slice().reverse()];
+    expect(hideRouteEnds(loop, 500).every(p => distanceMeters(p, loop[0]) > 500)).toBe(true);
+  });
+
+  it('thins long routes but keeps both ends', () => {
+    const pts = line(2000);
+    const thin = thinPoints(pts, 500);
+    expect(thin.length).toBe(500);
+    expect(thin[0]).toBe(pts[0]);
+    expect(thin[499]).toBe(pts[1999]);
+  });
+
+  it('builds the summary without the route unless asked', () => {
+    const record = {activityType: 'running', distanceM: 6800.4, durationSec: 11520, elevationM: 520, startedAt: Date.UTC(2026, 11, 20, 22)};
+    const up = buildCrewActivityUpload(record, line(31), {shareRoute: false});
+    expect(up).toEqual({
+      kind: 'running',
+      distance_m: 6800,
+      duration_s: 11520,
+      ascent_m: 520,
+      started_at: '2026-12-20T22:00:00.000Z',
+      route: null,
+    });
+    const withRoute = buildCrewActivityUpload(record, line(31), {shareRoute: true});
+    expect(withRoute.route?.length).toBe(21);
+    expect(withRoute.route?.[0]).toEqual({lat: 37.405, lng: 127.05});
+  });
+
+  it('falls back safely on odd records', () => {
+    const up = buildCrewActivityUpload({activityType: 'swim'}, null, {shareRoute: true});
+    expect(up.kind).toBe('hiking');
+    expect(up.distance_m).toBe(0);
+    expect(up.route).toBeNull();
+  });
+});
+
+import {crewErrorMessage} from '../src/utils/crewErrors';
+
+describe('crew error messages', () => {
+  it('maps server errors to Korean text', () => {
+    expect(crewErrorMessage({message: 'invite code is invalid or expired'})).toContain('초대 코드');
+    expect(crewErrorMessage({message: 'new row violates row-level security policy for table "posts"'})).toBe('이 크루에서 할 수 없는 일이에요.');
+    expect(crewErrorMessage(new TypeError('Network request failed'))).toBe('인터넷 연결을 확인해 주세요.');
+    expect(crewErrorMessage(null)).toBe('잠시 후 다시 시도해 주세요.');
+  });
+});

@@ -129,4 +129,13 @@ delete from crew_members where user_id = auth.uid();
 reset role;
 select pg_temp.check((select count(*) from crew_members where role = 'leader') = 1, '크루장 행은 지워지지 않는다');
 
+-- 11. 사진 저장소: D(운영진)는 자기 폴더에만 올리고, 내보내진 B 는 못 읽는다
+select pg_temp.as_user('dddddddd-0000-0000-0000-000000000004');
+insert into storage.objects (bucket_id, name) values ('crew-photos', (select v from pg_temp.ids where k='crew') || '/dddddddd-0000-0000-0000-000000000004/1.jpg');
+select pg_temp.expect_error($q$insert into storage.objects (bucket_id, name) values ('crew-photos', (select v from pg_temp.ids where k='crew') || '/aaaaaaaa-0000-0000-0000-000000000001/x.jpg')$q$, '남의 폴더에는 사진을 못 올린다');
+select pg_temp.check((select count(*) from storage.objects) = 1, '멤버는 크루 사진을 본다');
+select pg_temp.as_user('bbbbbbbb-0000-0000-0000-000000000002');
+select pg_temp.check((select count(*) from storage.objects) = 0, '내보내진 사람은 크루 사진을 못 본다');
+select pg_temp.expect_error($q$insert into storage.objects (bucket_id, name) values ('crew-photos', (select v from pg_temp.ids where k='crew') || '/bbbbbbbb-0000-0000-0000-000000000002/y.jpg')$q$, '내보내진 사람은 사진을 못 올린다');
+
 \echo ALL CREW RLS TESTS PASSED
