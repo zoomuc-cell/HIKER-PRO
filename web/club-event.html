@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>HIKER PRO 클럽 일정 참석 응답</title>
+<style>
+  :root { --green:#2E7D32; --green-light:#E8F5E9; --ink:#263238; --muted:#607D8B; --line:#CFD8DC; --danger:#C62828; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background:#F5F7F6; color:var(--ink); }
+  header { background:var(--green); color:#fff; padding:16px 20px; font-weight:800; font-size:18px; }
+  main { max-width:480px; margin:0 auto; padding:16px; }
+  .card { background:#fff; border:1px solid #E0E6E3; border-radius:14px; padding:18px; margin-bottom:14px; }
+  h1 { font-size:22px; margin:4px 0 10px; }
+  .club { color:var(--muted); font-size:15px; }
+  .row { margin-top:8px; font-size:16px; }
+  label { display:block; font-weight:700; margin:4px 0 6px; font-size:16px; }
+  input { width:100%; font-size:18px; padding:12px; border:1px solid var(--line); border-radius:10px; }
+  .answers { display:flex; gap:8px; margin-top:14px; }
+  button { flex:1; font-size:18px; font-weight:800; padding:16px 0; border-radius:12px; border:0; background:var(--green-light); color:var(--green); cursor:pointer; }
+  button.on { background:var(--green); color:#fff; }
+  button:disabled { opacity:.5; }
+  .msg { margin-top:12px; font-size:16px; line-height:1.5; }
+  .err { color:var(--danger); }
+  .muted { color:var(--muted); font-size:14px; line-height:1.5; }
+</style>
+</head>
+<body>
+<header>HIKER PRO 클럽</header>
+<main>
+  <div id="loading" class="card">불러오는 중…</div>
+  <div id="event" class="card" hidden>
+    <div class="club" id="club"></div>
+    <h1 id="title"></h1>
+    <div class="row" id="when"></div>
+    <div class="row" id="place"></div>
+    <div class="row" id="fee"></div>
+    <div class="row" id="count"></div>
+  </div>
+  <div id="form" class="card" hidden>
+    <label for="name">이름 (클럽에서 부르는 이름)</label>
+    <input id="name" maxlength="20" autocomplete="nickname" placeholder="예: 김철수">
+    <div class="answers">
+      <button data-a="going">참석</button>
+      <button data-a="maybe">미정</button>
+      <button data-a="not_going">불참</button>
+    </div>
+    <div id="msg" class="msg"></div>
+  </div>
+  <p class="muted">이 페이지는 이 일정의 참석 여부만 받습니다. 이름과 응답은 클럽 회원에게만 보이고, 일정이 끝나면 더 받지 않습니다.
+  앱을 설치하면 기록과 사진도 클럽과 함께 나눌 수 있어요.</p>
+</main>
+<script>
+// 배포할 때 HIKER PRO 앱의 src/config/crewServer.ts 와 같은 값으로 채운다 (공개 키만, service_role 금지).
+// 아래 두 줄의 window.HIKERPRO_* 대신 문자열을 직접 넣어도 된다.
+const SUPABASE_URL = window.HIKERPRO_SUPABASE_URL || '';
+const SUPABASE_KEY = window.HIKERPRO_SUPABASE_KEY || '';
+
+const $ = id => document.getElementById(id);
+const token = new URLSearchParams(location.search).get('t') || '';
+const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+const LABEL = { going: '참석', maybe: '미정', not_going: '불참', waitlist: '대기' };
+const ERRORS = [
+  [/canceled/, '취소된 일정입니다.'],
+  [/over/, '이미 끝난 일정입니다.'],
+  [/invalid or expired/, '링크가 꺼졌거나 맞지 않습니다. 클럽장에게 새 링크를 받아 주세요.'],
+  [/1-20/, '이름은 1~20자로 적어 주세요.'],
+  [/too many/, '이 일정은 웹 응답이 너무 많아 더 받을 수 없습니다.'],
+];
+
+function guestKey() {
+  let k = localStorage.getItem('hikerpro_guest_key');
+  if (!k || !/^[A-Za-z0-9_-]{16,64}$/.test(k)) {
+    const b = crypto.getRandomValues(new Uint8Array(18));
+    k = btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    localStorage.setItem('hikerpro_guest_key', k);
+  }
+  return k;
+}
+
+async function rpc(fn, args) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(args),
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) {
+    const text = (body && (body.message || body.hint)) || '';
+    const hit = ERRORS.find(([re]) => re.test(text));
+    throw new Error(hit ? hit[1] : '잠시 후 다시 시도해 주세요.');
+  }
+  return body;
+}
+
+function when(iso) {
+  const d = new Date(iso);
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEK[d.getDay()]}) ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function show(ev) {
+  $('loading').hidden = true;
+  $('event').hidden = false;
+  $('club').textContent = ev.crew_name;
+  $('title').textContent = ev.title;
+  $('when').textContent = '🕒 ' + when(ev.starts_at);
+  $('place').textContent = ev.meet_place ? '📍 ' + ev.meet_place : '';
+  $('fee').textContent = ev.fee_note ? '💰 ' + ev.fee_note : '';
+  $('count').textContent = '👥 참석 ' + ev.going + (ev.capacity ? ' / 정원 ' + ev.capacity + '명' : '명') +
+    (ev.waitlist ? ` · 대기 ${ev.waitlist}명` : '');
+  if (ev.canceled) {
+    $('msg').textContent = '취소된 일정입니다.';
+    $('form').hidden = false;
+    document.querySelectorAll('button').forEach(b => (b.disabled = true));
+    return;
+  }
+  $('form').hidden = false;
+  if (ev.my_name) $('name').value = ev.my_name;
+  else $('name').value = localStorage.getItem('hikerpro_guest_name') || '';
+  mark(ev.my_answer);
+  if (ev.my_answer) $('msg').textContent = `지금 응답: ${LABEL[ev.my_answer]}`;
+}
+
+function mark(answer) {
+  document.querySelectorAll('button[data-a]').forEach(b => {
+    b.classList.toggle('on', b.dataset.a === answer || (answer === 'waitlist' && b.dataset.a === 'going'));
+  });
+}
+
+async function load() {
+  if (!/^[A-Za-z0-9_-]{12}$/.test(token) || !SUPABASE_URL) {
+    $('loading').textContent = '링크가 맞지 않습니다. 클럽장에게 다시 받아 주세요.';
+    return;
+  }
+  try {
+    const ev = await rpc('web_event_preview', { p_token: token, p_guest_key: guestKey() });
+    if (!ev) {
+      $('loading').textContent = '링크가 꺼졌거나 맞지 않습니다. 클럽장에게 새 링크를 받아 주세요.';
+      return;
+    }
+    show(ev);
+  } catch (e) {
+    $('loading').textContent = e.message;
+  }
+}
+
+document.querySelectorAll('button[data-a]').forEach(btn =>
+  btn.addEventListener('click', async () => {
+    const name = $('name').value.trim();
+    $('msg').className = 'msg';
+    if (!name) {
+      $('msg').className = 'msg err';
+      $('msg').textContent = '이름을 먼저 적어 주세요.';
+      $('name').focus();
+      return;
+    }
+    document.querySelectorAll('button[data-a]').forEach(b => (b.disabled = true));
+    try {
+      const result = await rpc('web_rsvp', { p_token: token, p_guest_key: guestKey(), p_name: name, p_answer: btn.dataset.a });
+      localStorage.setItem('hikerpro_guest_name', name);
+      const ev = await rpc('web_event_preview', { p_token: token, p_guest_key: guestKey() });
+      if (ev) show(ev);
+      mark(result);
+      $('msg').textContent = result === 'waitlist'
+        ? '정원이 차서 대기 명단에 올렸어요. 자리가 나면 순서대로 참석으로 바뀝니다.'
+        : `'${LABEL[result]}'으로 응답했어요. 바꾸려면 다른 버튼을 누르세요.`;
+    } catch (e) {
+      $('msg').className = 'msg err';
+      $('msg').textContent = e.message;
+    } finally {
+      document.querySelectorAll('button[data-a]').forEach(b => (b.disabled = false));
+    }
+  }),
+);
+
+load();
+</script>
+</body>
+</html>

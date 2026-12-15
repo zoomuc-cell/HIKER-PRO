@@ -75,6 +75,25 @@
                     android:host="plan"
                     android:path="/import" />
             </intent-filter>
+            <!-- HIKER PRO crew invite link: hikerpro://crew/join?code=ABC234 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="hikerpro"
+                    android:host="crew"
+                    android:path="/join" />
+            </intent-filter>
+            <!-- Kakao/Apple sign-in return: hikerpro://auth-callback?code=... -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="hikerpro"
+                    android:host="auth-callback" />
+            </intent-filter>
         </activity>
 
         <!-- Google Maps API Key -->
