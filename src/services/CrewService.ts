@@ -1,4 +1,4 @@
-// 크루 서버 통신 (Supabase)
+// 클럽 서버 통신 (Supabase)
 // - 로그인: 카카오 / Apple. 브라우저로 로그인한 뒤 hikerpro://auth-callback?code=... 로 돌아오면 세션으로 바꾼다 (PKCE).
 // - 여러 행을 함께 바꾸는 일은 서버 함수(RPC)로만 한다. supabase/migrations 의 함수 이름과 같다.
 // - 서버가 거절한 이유는 한국어 문구로 바꿔 보여 준다 (crewErrorMessage).
@@ -89,7 +89,7 @@ let client: SupabaseClient | null = null;
 
 export const crewClient = (): SupabaseClient => {
   if (!isCrewServerConfigured()) {
-    throw new Error('크루 서버가 아직 연결되지 않았습니다.');
+    throw new Error('클럽 서버가 아직 연결되지 않았습니다.');
   }
   if (!client) {
     client = createClient(CREW_SERVER.url, CREW_SERVER.publishableKey, {
@@ -217,7 +217,7 @@ export const saveMyProfile = async (nickname: string, region?: string) => {
   );
 };
 
-// ---------------------------------------------------------------- 크루
+// ---------------------------------------------------------------- 클럽
 
 export const listMyCrews = async (): Promise<MyCrew[]> => {
   const id = await myId();
@@ -229,7 +229,7 @@ export const listMyCrews = async (): Promise<MyCrew[]> => {
       .neq('status', 'banned')
       .order('joined_at', {ascending: true}),
   ) as any[];
-  // 가입 신청 중인 크루는 내용을 읽을 수 없어 crews 가 비어 온다
+  // 가입 신청 중인 클럽은 내용을 읽을 수 없어 crews 가 비어 온다
   return rows
     .filter(row => row.crews)
     .map(row => ({...(row.crews as Crew), role: row.role, status: row.status}));

@@ -1,5 +1,5 @@
 // 초대 코드로 가입: 링크(hikerpro://crew/join?code=)로 들어오거나 코드를 직접 입력한다.
-// 크루 소개를 먼저 보여 주고, 사용자가 '가입하기'를 눌러야 가입한다.
+// 클럽 소개를 먼저 보여 주고, 사용자가 '가입하기'를 눌러야 가입한다.
 import React, {useCallback, useEffect, useState} from 'react';
 import {ActivityIndicator, Alert, ScrollView, Text, TextInput, TouchableOpacity, View} from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -36,7 +36,7 @@ const CrewJoinScreen = ({navigation, route}: any) => {
       return;
     }
     if (!isCrewServerConfigured()) {
-      setError('크루 서버가 아직 준비 중입니다.');
+      setError('클럽 서버가 아직 준비 중입니다.');
       return;
     }
     if (!(await getSession()) || !(await getMyProfile())) {
@@ -78,7 +78,7 @@ const CrewJoinScreen = ({navigation, route}: any) => {
       if (status === 'active') {
         navigation.navigate('CrewHome', {crewId: preview.crew_id});
       } else {
-        Alert.alert('가입 신청을 보냈어요', '리더가 승인하면 크루 탭에 나타납니다.');
+        Alert.alert('가입 신청을 보냈어요', '리더가 승인하면 클럽 탭에 나타납니다.');
         setPreview(null);
         setCode('');
         navigation.navigate('Crew');
@@ -116,9 +116,9 @@ const CrewJoinScreen = ({navigation, route}: any) => {
       {needLogin && (
         <View style={[s.card, {marginTop: 18}]}>
           <Text style={s.cardTitle}>로그인이 필요해요</Text>
-          <Text style={s.cardMeta}>크루 탭에서 로그인하고 닉네임을 정한 뒤 다시 확인을 눌러 주세요.</Text>
+          <Text style={s.cardMeta}>클럽 탭에서 로그인하고 닉네임을 정한 뒤 다시 확인을 눌러 주세요.</Text>
           <TouchableOpacity style={s.primary} onPress={() => navigation.navigate('Crew')}>
-            <Text style={s.primaryText}>크루 탭으로</Text>
+            <Text style={s.primaryText}>클럽 탭으로</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -143,7 +143,7 @@ const CrewJoinScreen = ({navigation, route}: any) => {
             </Text>
           </TouchableOpacity>
           {preview.join_policy === 'approval' && (
-            <Text style={s.hint}>리더가 승인하면 크루 탭에 나타납니다.</Text>
+            <Text style={s.hint}>리더가 승인하면 클럽 탭에 나타납니다.</Text>
           )}
         </View>
       )}

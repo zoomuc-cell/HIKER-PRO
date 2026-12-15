@@ -68,7 +68,7 @@ const CrewEventScreen = ({navigation, route}: any) => {
   };
 
   const confirmCancel = () =>
-    Alert.alert('일정 취소', '이 일정을 취소할까요? 크루원 목록에서 사라집니다.', [
+    Alert.alert('일정 취소', '이 일정을 취소할까요? 회원 목록에서 사라집니다.', [
       {text: '아니요', style: 'cancel'},
       {
         text: '일정 취소',
@@ -180,7 +180,7 @@ const Names = ({rows, myId, empty}: {rows: any[]; myId: string; empty?: string})
       {rows.map(r => (
         <View key={r.user_id} style={s.chip}>
           <Text style={s.chipText}>
-            {r.profiles?.nickname || '크루원'}
+            {r.profiles?.nickname || '회원'}
             {r.user_id === myId ? ' (나)' : ''}
           </Text>
         </View>

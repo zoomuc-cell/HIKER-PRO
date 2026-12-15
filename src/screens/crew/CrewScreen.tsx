@@ -1,4 +1,4 @@
-// 하단 '크루' 탭: 내 크루 목록과 다가오는 일정. 처음이면 로그인 → 닉네임 → 크루 만들기/초대 코드로 가입.
+// 하단 '클럽' 탭: 내 클럽 목록과 다가오는 일정. 처음이면 로그인 → 닉네임 → 클럽 만들기/초대 코드로 가입.
 import React, {useCallback, useEffect, useState} from 'react';
 import {
   ActivityIndicator,
@@ -67,7 +67,7 @@ const CrewScreen = ({navigation}: any) => {
       setEvents(await listUpcomingEvents(active.map(crew => crew.id)));
       setStage('ready');
     } catch (e: any) {
-      setError(e?.message || '크루 정보를 불러오지 못했습니다.');
+      setError(e?.message || '클럽 정보를 불러오지 못했습니다.');
       setStage(current => (current === 'loading' ? 'ready' : current));
     }
   }, []);
@@ -124,8 +124,8 @@ const CrewScreen = ({navigation}: any) => {
     return (
       <View style={s.center}>
         <Icon name="account-group-outline" size={64} color={GREEN} />
-        <Text style={[s.title, {marginTop: 12}]}>크루 서버 준비 중</Text>
-        <Text style={s.subtitle}>크루 기능은 곧 열립니다.{'\n'}기존 기록·지도·사진첩은 그대로 쓸 수 있어요.</Text>
+        <Text style={[s.title, {marginTop: 12}]}>클럽 서버 준비 중</Text>
+        <Text style={s.subtitle}>클럽 기능은 곧 열립니다.{'\n'}기존 기록·지도·사진첩은 그대로 쓸 수 있어요.</Text>
       </View>
     );
   }
@@ -134,9 +134,9 @@ const CrewScreen = ({navigation}: any) => {
     return (
       <View style={s.center}>
         <Icon name="account-group" size={64} color={GREEN} />
-        <Text style={[s.title, {marginTop: 12}]}>함께 걷고 달리는 크루</Text>
+        <Text style={[s.title, {marginTop: 12}]}>함께 걷고 달리는 클럽</Text>
         <Text style={s.subtitle}>
-          크루 기능은 로그인이 필요합니다.{'\n'}혼자 쓰는 기록 기능은 로그인 없이 그대로 쓸 수 있어요.
+          클럽 기능은 로그인이 필요합니다.{'\n'}혼자 쓰는 기록 기능은 로그인 없이 그대로 쓸 수 있어요.
         </Text>
         <View style={{alignSelf: 'stretch', marginTop: 20}}>
           <TouchableOpacity
@@ -163,8 +163,8 @@ const CrewScreen = ({navigation}: any) => {
   if (stage === 'profile') {
     return (
       <View style={s.center}>
-        <Text style={s.title}>크루에서 쓸 닉네임</Text>
-        <Text style={s.subtitle}>크루원에게 보이는 이름입니다. 나중에 바꿀 수 있어요.</Text>
+        <Text style={s.title}>클럽에서 쓸 닉네임</Text>
+        <Text style={s.subtitle}>회원에게 보이는 이름입니다. 나중에 바꿀 수 있어요.</Text>
         <TextInput
           style={[s.input, {alignSelf: 'stretch', marginTop: 18}]}
           value={nickname}
@@ -196,7 +196,7 @@ const CrewScreen = ({navigation}: any) => {
 
       <Text style={[s.section, {marginTop: 4}]}>다가오는 일정</Text>
       {events.length === 0 ? (
-        <Text style={s.empty}>예정된 크루 일정이 없습니다.</Text>
+        <Text style={s.empty}>예정된 클럽 일정이 없습니다.</Text>
       ) : (
         events.slice(0, 5).map(event => (
           <TouchableOpacity
@@ -219,9 +219,9 @@ const CrewScreen = ({navigation}: any) => {
         ))
       )}
 
-      <Text style={s.section}>내 크루</Text>
+      <Text style={s.section}>내 클럽</Text>
       {crews.length === 0 ? (
-        <Text style={s.empty}>아직 가입한 크루가 없습니다.{'\n'}크루를 만들거나 초대 코드로 가입해 보세요.</Text>
+        <Text style={s.empty}>아직 가입한 클럽이 없습니다.{'\n'}클럽을 만들거나 초대 코드로 가입해 보세요.</Text>
       ) : (
         crews.map(crew => (
           <TouchableOpacity
@@ -249,11 +249,11 @@ const CrewScreen = ({navigation}: any) => {
           </TouchableOpacity>
         ))
       )}
-      {pending > 0 && <Text style={s.hint}>가입 승인을 기다리는 크루가 {pending}곳 있습니다.</Text>}
+      {pending > 0 && <Text style={s.hint}>가입 승인을 기다리는 클럽이 {pending}곳 있습니다.</Text>}
 
       <TouchableOpacity style={s.primary} onPress={() => navigation.navigate('CrewCreate')}>
         <Icon name="plus" size={20} color="#FFF" />
-        <Text style={s.primaryText}>크루 만들기</Text>
+        <Text style={s.primaryText}>클럽 만들기</Text>
       </TouchableOpacity>
       <TouchableOpacity style={s.secondary} onPress={() => navigation.navigate('CrewJoin', {})}>
         <Icon name="ticket-confirmation-outline" size={20} color={GREEN} />

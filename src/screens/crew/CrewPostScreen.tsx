@@ -182,7 +182,7 @@ const CrewPostScreen = ({navigation, route}: any) => {
                 <Text style={s.badgeText}>공지</Text>
               </View>
             )}
-            <Text style={{flex: 1, fontWeight: '800', color: INK, fontSize: 16}}>{post.author?.nickname || '크루원'}</Text>
+            <Text style={{flex: 1, fontWeight: '800', color: INK, fontSize: 16}}>{post.author?.nickname || '회원'}</Text>
             <Text style={{color: MUTED, fontSize: 13}}>{formatAgo(post.created_at)}</Text>
             <TouchableOpacity accessibilityLabel="글 메뉴" onPress={postMenu} style={{paddingLeft: 10}}>
               <Icon name="dots-vertical" size={22} color={MUTED} />
@@ -205,7 +205,7 @@ const CrewPostScreen = ({navigation, route}: any) => {
           return (
             <View key={c.id} style={s.card}>
               <View style={s.row}>
-                <Text style={{flex: 1, fontWeight: '800', color: INK}}>{c.author?.nickname || '크루원'}</Text>
+                <Text style={{flex: 1, fontWeight: '800', color: INK}}>{c.author?.nickname || '회원'}</Text>
                 <Text style={{color: MUTED, fontSize: 13}}>{formatAgo(c.created_at)}</Text>
                 {mine || isStaff ? (
                   <TouchableOpacity accessibilityLabel="댓글 삭제" onPress={() => remove('comment', c.id)} style={{paddingLeft: 10}}>

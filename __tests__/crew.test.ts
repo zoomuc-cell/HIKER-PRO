@@ -102,7 +102,7 @@ describe('crew activity upload', () => {
 describe('crew error messages (review feedback)', () => {
   it('maps server errors to Korean text', () => {
     expect(crewErrorMessage({message: 'invite code is invalid or expired'})).toContain('초대 코드');
-    expect(crewErrorMessage({message: 'new row violates row-level security policy for table "posts"'})).toBe('이 크루에서 할 수 없는 일이에요.');
+    expect(crewErrorMessage({message: 'new row violates row-level security policy for table "posts"'})).toBe('이 클럽에서 할 수 없는 일이에요.');
     expect(crewErrorMessage(new TypeError('Network request failed'))).toBe('인터넷 연결을 확인해 주세요.');
     expect(crewErrorMessage(null)).toBe('잠시 후 다시 시도해 주세요.');
   });
@@ -151,6 +151,6 @@ describe('crew error messages (review feedback)', () => {
     expect(
       crewErrorMessage({message: 'duplicate key value violates unique constraint "reports_one_per_reporter"'}),
     ).toBe('이미 신고했어요. 운영자가 확인 중입니다.');
-    expect(crewErrorMessage({message: 'crew is full'})).toBe('크루 정원이 찼어요.');
+    expect(crewErrorMessage({message: 'crew is full'})).toBe('클럽 정원이 찼어요.');
   });
 });

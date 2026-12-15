@@ -1,4 +1,4 @@
-// 크루 홈: 이번 달 요약 + [일정 | 게시판 | 멤버]. 운영진은 일정 만들기·공지·가입 승인을 한다.
+// 클럽 홈: 이번 달 요약 + [일정 | 게시판 | 멤버]. 운영진은 일정 만들기·공지·가입 승인을 한다.
 import React, {useCallback, useEffect, useState} from 'react';
 import {
   ActivityIndicator,
@@ -95,7 +95,7 @@ const CrewHomeScreen = ({navigation, route}: any) => {
       setPosts(ps);
       setMembers(ms);
     } catch (e: any) {
-      setError(e?.message || '크루 정보를 불러오지 못했습니다.');
+      setError(e?.message || '클럽 정보를 불러오지 못했습니다.');
     }
   }, [crewId, filter]);
 
@@ -106,7 +106,7 @@ const CrewHomeScreen = ({navigation, route}: any) => {
   );
 
   useEffect(() => {
-    navigation.setOptions({title: crew?.name || '크루'});
+    navigation.setOptions({title: crew?.name || '클럽'});
   }, [crew?.name, navigation]);
 
   const onRefresh = async () => {
@@ -128,7 +128,7 @@ const CrewHomeScreen = ({navigation, route}: any) => {
   };
 
   const confirmLeave = () => {
-    Alert.alert('크루 나가기', `'${crew?.name}' 크루에서 나갈까요?`, [
+    Alert.alert('클럽 나가기', `'${crew?.name}' 클럽에서 나갈까요?`, [
       {text: '취소', style: 'cancel'},
       {
         text: '나가기',
@@ -138,7 +138,7 @@ const CrewHomeScreen = ({navigation, route}: any) => {
             await leaveCrew(crewId);
             navigation.navigate('Crew');
           } catch (e: any) {
-            Alert.alert('크루 나가기', e?.message || '나가지 못했습니다.');
+            Alert.alert('클럽 나가기', e?.message || '나가지 못했습니다.');
           }
         },
       },
@@ -271,7 +271,7 @@ const CrewHomeScreen = ({navigation, route}: any) => {
                     </View>
                   )}
                   <Text style={{flex: 1, fontWeight: '800', color: INK}} numberOfLines={1}>
-                    {post.author?.nickname || '크루원'}
+                    {post.author?.nickname || '회원'}
                   </Text>
                   <Text style={{color: MUTED, fontSize: 13}}>{formatAgo(post.created_at)}</Text>
                 </View>
@@ -326,7 +326,7 @@ const CrewHomeScreen = ({navigation, route}: any) => {
             <View key={m.user_id} style={[s.card, s.row]}>
               <Icon name="account-circle" size={32} color="#90A4AE" />
               <Text style={[s.cardTitle, {flex: 1, marginLeft: 10}]}>
-                {m.profiles?.nickname || '크루원'}
+                {m.profiles?.nickname || '회원'}
                 {m.user_id === myId ? ' (나)' : ''}
               </Text>
               {m.role !== 'member' && (
@@ -338,7 +338,7 @@ const CrewHomeScreen = ({navigation, route}: any) => {
           ))}
           {crew.role !== 'leader' && (
             <TouchableOpacity style={[s.secondary, {marginTop: 18}]} onPress={confirmLeave}>
-              <Text style={[s.secondaryText, {marginLeft: 0}]}>크루 나가기</Text>
+              <Text style={[s.secondaryText, {marginLeft: 0}]}>클럽 나가기</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -489,7 +489,7 @@ const PostComposer = ({
         style={[s.input, {minHeight: 110, textAlignVertical: 'top', marginTop: canNotice ? 10 : 0}]}
         value={body}
         onChangeText={setBody}
-        placeholder="크루원에게만 보이는 글입니다."
+        placeholder="회원에게만 보이는 글입니다."
         multiline
         maxLength={2000}
       />

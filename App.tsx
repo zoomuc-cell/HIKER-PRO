@@ -37,7 +37,7 @@ import {initPro} from './src/services/ProService';
 
 const Tab = createBottomTabNavigator();
 
-// 크루 탭은 크루 서버 주소가 설정된 빌드에서만 보인다 (출시 버전은 비어 있어 기존 화면 그대로)
+// 클럽 탭은 클럽 서버 주소가 설정된 빌드에서만 보인다 (출시 버전은 비어 있어 기존 화면 그대로)
 const CREW_ENABLED = isCrewServerConfigured();
 
 // 딥링크(hikerpro://plan/import, hikerpro://crew/join, hikerpro://auth-callback) 처리용 navigation ref
@@ -54,7 +54,7 @@ const AppTabs = () => {
 
   const openPlanImport = useCallback((url: string | null | undefined) => {
     if (CREW_ENABLED && isAuthCallbackUrl(url)) {
-      // 카카오·Apple 로그인에서 돌아옴: 세션으로 바꾸면 크루 탭이 알아서 다시 읽는다
+      // 카카오·Apple 로그인에서 돌아옴: 세션으로 바꾸면 클럽 탭이 알아서 다시 읽는다
       completeLoginFromUrl(url).catch(() => {});
       return;
     }
@@ -186,13 +186,13 @@ const AppTabs = () => {
             tabBarLabel: '활동 기록',
           }}
         />
-        {/* 크루 탭: 크루 서버가 설정된 빌드에서만 버튼이 보인다 */}
+        {/* 클럽 탭: 클럽 서버가 설정된 빌드에서만 버튼이 보인다 */}
         <Tab.Screen
           name="Crew"
           component={CrewScreen}
           options={{
-            title: '크루',
-            tabBarLabel: '크루',
+            title: '클럽',
+            tabBarLabel: '클럽',
             ...(CREW_ENABLED ? {} : {tabBarButton: () => null}),
           }}
         />
@@ -234,13 +234,13 @@ const AppTabs = () => {
             tabBarButton: () => null,
           }}
         />
-        {/* 숨겨진 route: 크루 탭 안에서만 진입 */}
+        {/* 숨겨진 route: 클럽 탭 안에서만 진입 */}
         <Tab.Screen
           name="CrewCreate"
           component={CrewCreateScreen}
           options={{
-            title: '크루 만들기',
-            tabBarLabel: '크루 만들기',
+            title: '클럽 만들기',
+            tabBarLabel: '클럽 만들기',
             tabBarButton: () => null,
           }}
         />
@@ -257,8 +257,8 @@ const AppTabs = () => {
           name="CrewHome"
           component={CrewHomeScreen}
           options={{
-            title: '크루',
-            tabBarLabel: '크루',
+            title: '클럽',
+            tabBarLabel: '클럽',
             tabBarButton: () => null,
           }}
         />

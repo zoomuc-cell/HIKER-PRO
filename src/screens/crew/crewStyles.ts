@@ -1,4 +1,4 @@
-// 크루 화면 공통 스타일. 앱의 다른 화면과 같은 초록(#2E7D32)·회색 계열을 쓴다.
+// 클럽 화면 공통 스타일. 앱의 다른 화면과 같은 초록(#2E7D32)·회색 계열을 쓴다.
 import {StyleSheet} from 'react-native';
 
 export const GREEN = '#2E7D32';

@@ -1,4 +1,4 @@
-// 크루 초대 링크 / 초대 코드 (외부 입력 검증 포함)
+// 클럽 초대 링크 / 초대 코드 (외부 입력 검증 포함)
 // 형식: hikerpro://crew/join?code=ABC234
 // 코드는 서버(create_invite)가 만든다. 헷갈리는 글자 0 O 1 I 를 뺀 대문자·숫자 6자리.
 
@@ -47,10 +47,10 @@ export const parseCrewJoinUrl = (url: unknown): string | null => {
 // 카카오톡·문자로 보낼 초대 문구
 export const buildCrewInviteMessage = (crewName: string, code: string) =>
   [
-    `[HIKER PRO] '${crewName}' 크루에 초대합니다.`,
+    `[HIKER PRO] '${crewName}' 클럽에 초대합니다.`,
     '',
-    '아래 링크를 누르면 HIKER PRO 에서 크루 소개가 열립니다.',
+    '아래 링크를 누르면 HIKER PRO 에서 클럽 소개가 열립니다.',
     buildCrewInviteUrl(code),
     '',
-    `링크가 열리지 않으면 앱의 크루 탭 > 초대 코드 입력에 ${normalizeInviteCode(code)} 를 넣어 주세요.`,
+    `링크가 열리지 않으면 앱의 클럽 탭 > 초대 코드 입력에 ${normalizeInviteCode(code)} 를 넣어 주세요.`,
   ].join('\n');
