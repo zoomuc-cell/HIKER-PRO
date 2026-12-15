@@ -10,5 +10,5 @@ export const CREW_SERVER = {
 export const AUTH_REDIRECT_URL = 'hikerpro://auth-callback';
 
 // 앱 없이 참석 응답하는 웹 페이지 주소 (web/club-event.html 을 올린 곳). ?t=토큰 이 붙는다.
-// 정식 주소는 출시 전에 정한다. 비어 있으면 앱에서 '웹 응답 링크' 버튼이 보이지 않는다.
-export const WEB_RSVP_BASE = '';
+// dramagee.com 아래에 둔다 (2026-12-15 결정). Cloudflare Pages 가 /hikerpro/event.html 을 이 주소로 보여 준다. 비어 있으면 앱에서 '웹 응답 링크' 버튼이 보이지 않는다.
+export const WEB_RSVP_BASE = 'https://dramagee.com/hikerpro/event';
