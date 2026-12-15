@@ -406,6 +406,17 @@ export const listPosts = async (crewId: string, filter: 'all' | 'notice' | 'revi
   })) as CrewPost[];
 };
 
+export const getPost = async (postId: string): Promise<CrewPost | null> => {
+  const row = unwrap(await crewClient().from('posts').select(POST_SELECT).eq('id', postId).maybeSingle()) as any;
+  return row
+    ? ({...row, comment_count: row.comments?.[0]?.count ?? 0, reaction_count: row.reactions?.[0]?.count ?? 0} as CrewPost)
+    : null;
+};
+
+export const getEvent = async (eventId: string): Promise<CrewEvent | null> =>
+  (unwrap(await crewClient().from('crew_events').select('*').eq('id', eventId).maybeSingle()) as CrewEvent | null) ??
+  null;
+
 export const createPost = async (
   crewId: string,
   input: {kind: 'notice' | 'review'; body: string; photoPaths?: string[]; activityId?: string | null},

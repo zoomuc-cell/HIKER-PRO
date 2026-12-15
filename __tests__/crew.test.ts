@@ -108,3 +108,41 @@ describe('crew error messages', () => {
     expect(crewErrorMessage(null)).toBe('잠시 후 다시 시도해 주세요.');
   });
 });
+
+import {
+  formatDday,
+  formatDuration,
+  formatEventWhen,
+  formatKm,
+  isOpenChatUrl,
+  parseEventStart,
+} from '../src/utils/crewFormat';
+
+describe('crew formatting', () => {
+  it('parses event date and time typed by hand', () => {
+    const iso = parseEventStart('2026-12-20', '07:30');
+    expect(iso).not.toBeNull();
+    const d = new Date(iso as string);
+    expect([d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()]).toEqual([2026, 11, 20, 7, 30]);
+    expect(parseEventStart('2026.12.20', '7:05')).not.toBeNull();
+    expect(parseEventStart('2026-02-30', '07:30')).toBeNull();
+    expect(parseEventStart('2026-12-20', '25:00')).toBeNull();
+    expect(parseEventStart('내일', '07:30')).toBeNull();
+  });
+
+  it('formats when, d-day, distance and duration', () => {
+    const start = new Date(2026, 11, 20, 7, 30).toISOString();
+    expect(formatEventWhen(start)).toBe('12월 20일 (일) 07:30');
+    expect(formatDday(start, new Date(2026, 11, 20, 1))).toBe('오늘');
+    expect(formatDday(start, new Date(2026, 11, 19, 23))).toBe('내일');
+    expect(formatDday(start, new Date(2026, 11, 15))).toBe('D-5');
+    expect(formatKm(12345)).toBe('12.3km');
+    expect(formatDuration(3 * 3600 + 25 * 60)).toBe('3시간 25분');
+  });
+
+  it('accepts only KakaoTalk open chat links', () => {
+    expect(isOpenChatUrl('https://open.kakao.com/o/gAbC123')).toBe(true);
+    expect(isOpenChatUrl('https://evil.example.com/o/gAbC123')).toBe(false);
+    expect(isOpenChatUrl('http://open.kakao.com/o/gAbC123')).toBe(false);
+  });
+});
