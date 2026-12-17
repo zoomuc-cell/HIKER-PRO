@@ -429,6 +429,7 @@ const PhotoAlbumScreen = () => {
                         }}>
                         <Image
                           source={{uri: p.uri}}
+                          resizeMethod="resize"
                           style={[styles.thumb, selecting && !on && styles.thumbDim]}
                         />
                         {cat && <Text style={styles.cellTag} numberOfLines={1}>{cat}</Text>}

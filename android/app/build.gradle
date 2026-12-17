@@ -55,9 +55,10 @@ react {
 }
 
 /**
- * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
+ * R8: shrink, optimize and obfuscate release code (Google Play DEX requirement, 2027-02-15).
+ * Rules: proguard-rules.pro
  */
-def enableProguardInReleaseBuilds = false
+def enableProguardInReleaseBuilds = true
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -82,11 +83,17 @@ android {
         applicationId "com.hikerpro.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 13
-        versionName "1.4.0"
+        versionCode 14
+        versionName "1.4.1"
         missingDimensionStrategy "store", "play"
         missingDimensionStrategy "react-native-camera", "general"
         manifestPlaceholders = [MAPS_API_KEY: project.findProperty("MAPS_API_KEY") ?: ""]
+        // 휴대폰 직접 설치용 테스트 앱 (CI 에서 -PHIKER_TEST_BUILD=true 일 때만).
+        // 스토어 앱과 따로 깔리도록 패키지 이름 뒤에 .test 를 붙인다.
+        if (project.hasProperty("HIKER_TEST_BUILD")) {
+            applicationIdSuffix ".test"
+            versionNameSuffix "-test"
+        }
     }
     signingConfigs {
         release {
