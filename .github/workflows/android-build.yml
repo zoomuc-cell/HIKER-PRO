@@ -105,6 +105,22 @@ jobs:
           tail -n 5 build.log
           grep -c "com.android.vending.BILLING" app/build/intermediates/merged_manifests/release/*/AndroidManifest.xml 2>/dev/null || true
 
+      # Google Play 기준(2027-02-15): DEX(앱 코드)가 10MB 이상이면 R8 로 줄이기·최적화·난독화를 각각 25% 이상 해야 한다.
+      - name: Report DEX size and R8 coverage
+        working-directory: android
+        run: |
+          {
+            echo "### DEX size (release APK)"
+            unzip -l app/build/outputs/apk/release/app-release.apk | awk '/classes[0-9]*\.dex$/ {s+=$1; print "    " $4 ": " $1} END {printf "TOTAL DEX: %.2f MB\n", s/1048576}'
+            MAP=app/build/outputs/mapping/release/mapping.txt
+            if [ -f "$MAP" ]; then
+              # mapping.txt 의 클래스 줄: "원래이름 -> 바뀐이름:" (이름이 바뀌었으면 난독화된 것)
+              awk '/^[^ #].* -> .*:$/ {n++; split($0,a," -> "); sub(/:$/,"",a[2]); if (a[1]!=a[2]) o++} END {printf "R8 renamed classes: %d / %d (%.0f%%)\n", o, n, 100*o/n}' "$MAP"
+            else
+              echo "R8 is off (no mapping.txt)"
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       # 업로드 키가 저장소 Secrets 에 있으면 Google Play 에 올릴 서명된 .aab 를 만든다.
       # 필요한 Secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
       - name: Signed bundle (.aab for Google Play)
