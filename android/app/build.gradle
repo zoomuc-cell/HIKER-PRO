@@ -83,8 +83,8 @@ android {
         applicationId "com.hikerpro.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 13
-        versionName "1.4.0"
+        versionCode 14
+        versionName "1.4.1"
         missingDimensionStrategy "store", "play"
         missingDimensionStrategy "react-native-camera", "general"
         manifestPlaceholders = [MAPS_API_KEY: project.findProperty("MAPS_API_KEY") ?: ""]
