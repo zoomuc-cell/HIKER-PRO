@@ -118,7 +118,8 @@ export const requestAndroidForegroundLocation = async (): Promise<boolean> => {
 
 export const requestLocationPermission = async (): Promise<boolean> => {
   if (Platform.OS === 'ios') {
-    return requestIosLocationPermission();
+    // 거부됐을 때의 안내는 부른 화면에서 한 번만 띄운다
+    return requestIosLocationPermission(false);
   }
   if (Platform.OS !== 'android') {
     return true;

@@ -237,6 +237,8 @@ const TrackingScreen = ({navigation, route}: any) => {
   // 마지막으로 받은 위치의 정확도와 받은 시각 (기록에 쓰지 않은 부정확한 위치도 포함)
   const lastFixRef = useRef<{accuracy: number; at: number} | null>(null);
   const startingRef = useRef(false);
+  // 끝낸 기록을 저장하는 중이면 그 작업. 새 기록은 이것이 끝난 뒤에 시작한다.
+  const finishingRef = useRef<Promise<void> | null>(null);
   const distanceRef = useRef(0);
   const elevationRef = useRef(0);
   // 상승 고도 계산 기준 고도 (ELEVATION_STEP_M 이상 오르면 그만큼 더하고 기준을 올린다)
@@ -302,6 +304,7 @@ const TrackingScreen = ({navigation, route}: any) => {
       return;
     }
     const begin = async () => {
+      await finishingRef.current;
       if (isTrackingRef.current || startingRef.current) {
         return;
       }
@@ -904,7 +907,16 @@ const TrackingScreen = ({navigation, route}: any) => {
     return true;
   };
 
-  const stopTracking = async () => {
+  const stopTracking = () => {
+    if (!finishingRef.current) {
+      finishingRef.current = finishTracking().finally(() => {
+        finishingRef.current = null;
+      });
+    }
+    return finishingRef.current;
+  };
+
+  const finishTracking = async () => {
     if (cameraBusyRef.current) {
       Alert.alert('사진 저장 중', '사진 저장이 끝난 뒤 활동을 종료해 주세요.');
       return;
