@@ -29,11 +29,11 @@ export const FEATURE_GUIDE: GuideSection[] = [
     items: [
       {title: '현위치', en: 'Current location on the map', where: '홈 > 현위치'},
       {title: '사진 찍기', en: 'Take a hiking photo', where: '홈 > 사진'},
-      {title: '등산경로', en: 'Open the activity recorder', where: '홈 > 등산경로'},
-      {title: 'SNS 공유', en: 'Share photos, a route or a plan', where: '홈 > SNS 공유'},
+      {title: '활동 기록 시작·종료', en: 'Record hiking, walking, running, cycling, stairs', where: '홈 > 등산 시작·걷기·러닝·자전거·빌딩 오르기, 끝낼 때는 길게 눌러 끝내기'},
+      {title: '공유', en: 'Share photos, a route or a plan', where: '홈 > 공유'},
       {title: '등산계획', en: 'Make a hiking plan and share it as a link', where: '홈 > 등산계획'},
-      {title: '내 사진첩', en: 'Photo album (view, share, categories)', where: '홈 > 내 사진첩'},
-      {title: 'SOS 긴급 구조', en: 'Emergency call/SMS with your location', where: '홈 > SOS 긴급 구조'},
+      {title: '내 사진첩', en: 'Photo album (view, share, categories)', where: '홈 > 사진첩'},
+      {title: 'SOS 긴급 구조', en: 'Emergency call/SMS with your location', where: '홈·지도·기록 중 화면 아래 > SOS 긴급 구조'},
     ],
   },
   {
@@ -42,13 +42,12 @@ export const FEATURE_GUIDE: GuideSection[] = [
     items: [{title: '지도와 내 위치', en: 'Map with your position', where: '지도'}],
   },
   {
-    icon: 'walk',
-    tab: '활동 기록 탭 (Activity)',
+    icon: 'chart-line',
+    tab: '기록 탭 (Records)',
     items: [
-      {title: '활동 기록 시작·종료', en: 'Record hiking, walking, running, cycling, stairs', where: '활동 기록 > 종목 선택 > 시작'},
-      {title: '활동 인사이트', en: 'Weekly trend, streak, weekly goal, PR alerts', where: '활동 기록 > 활동 인사이트'},
-      {title: '경로·구간·고도', en: 'Route map, 1 km splits, elevation graph', where: '활동 기록 > 저장한 기록 > 경로·구간·고도'},
-      {title: 'GPX 내보내기', en: 'Export a route as GPX', where: '활동 기록 > 저장한 기록 > 경로·구간·고도 > GPX', pro: true},
+      {title: '주간 거리·목표·연속 활동', en: 'Weekly trend, streak, weekly goal, PR alerts', where: '기록 > 화면 위쪽'},
+      {title: '경로·구간·고도', en: 'Route map, 1 km splits, elevation graph', where: '기록 > 저장한 기록 누르기'},
+      {title: 'GPX 내보내기', en: 'Export a route as GPX', where: '기록 > 저장한 기록 누르기 > GPX', pro: true},
     ],
   },
   {

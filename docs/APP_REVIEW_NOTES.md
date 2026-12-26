@@ -12,24 +12,23 @@ There are no hidden features. The app has no server, no remote configuration, no
 
 A full list of features, in Korean and English, is in the app: Profile tab (프로필) > first row "앱 기능 안내 (Feature guide)".
 
-Bottom tabs: 홈 Home / 지도 Map / 활동 기록 Activity / 프로필 Profile.
+Bottom tabs: 홈 Home / 지도 Map / 기록 Records / 프로필 Profile.
 
 FREE FEATURES
 - Home > 현위치: shows your position on the Map tab.
-- Home > 사진: take a hiking photo. Home > 내 사진첩: photo album (view, share, categories).
-- Home > 등산경로: opens the activity recorder.
-- Home > SNS 공유: share a photo, a recorded route or a hiking plan.
+- Home > 사진: take a hiking photo. Home > 사진첩: photo album (view, share, categories).
+- Home > 등산 시작 (hiking), 걷기 (walking), 러닝 (running), 자전거 (cycling) or 빌딩 오르기 (stairs): one tap starts recording. To stop, hold "길게 눌러 끝내기" for one second, or tap it and confirm with "끝내기". Background location is used only while a recording is running. If the recording is shorter than 1 minute or 50 m, the app asks "기록이 아주 짧아요"; tap "저장" to keep it.
+- Home > 공유: share a photo, a recorded route or a hiking plan.
 - Home > 등산계획: create a hiking plan and share it as a link (hikerpro://plan/import...). Opening such a link shows the plan and asks before saving it.
-- Home > SOS 긴급 구조: emergency call or SMS with your current location. Emergency contacts are set in Profile > 비상 연락처.
-- Activity tab: choose 등산 (hiking), 빌딩 오르기 (stairs), 걷기 (walking), 러닝 (running) or 자전거 (cycling), tap "... 시작" to start and "활동 종료" to stop. Background location is used only while a recording is running. If the recording is shorter than 1 minute or 50 m, the app asks "기록이 아주 짧아요"; tap "저장" to keep it.
-- Activity tab > 활동 인사이트: weekly trend, streak, weekly goal, personal-record alerts. It fills in after the first saved activity.
-- Activity tab > a saved record > "경로·구간·고도": route map, 1 km splits, elevation graph.
+- SOS 긴급 구조 (bottom of the Home, Map and recording screens): emergency call or SMS with your current location. Emergency contacts are set in Profile > 비상 연락처.
+- Records tab, top of the screen: weekly trend, streak, weekly goal, personal-record alerts. It fills in after the first saved activity.
+- Records tab > tap a saved record: route map, 1 km splits, elevation graph.
 - Profile > 프로필 수정, 비상 연락처, 사진첩, 등산 히스토리, 개인정보 보호, 도움말.
 
 PRO FEATURES (in-app purchase)
 - Profile > 상세 통계 (detailed monthly/yearly stats)
 - Profile > 기록 백업·복원 (backup and restore as a file)
-- Activity tab > a saved record > 경로·구간·고도 > GPX (GPX export)
+- Records tab > tap a saved record > GPX (GPX export)
 Tapping any of them without Pro opens the purchase sheet. It can also be opened at Profile > 멤버십 > "Pro 알아보기".
 
 In-app purchases (please use a Sandbox account):

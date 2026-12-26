@@ -1,5 +1,5 @@
 ﻿import React, {useCallback, useEffect, useRef} from 'react';
-import {Linking} from 'react-native';
+import {Linking, StatusBar} from 'react-native';
 import {
   NavigationContainer,
   createNavigationContainerRef,
@@ -24,6 +24,7 @@ import StatsScreen from './src/screens/StatsScreen';
 import PhotoAlbumScreen from './src/screens/PhotoAlbumScreen';
 import {isPlanImportUrl} from './src/utils/planShare';
 import {initPro} from './src/services/ProService';
+import {colors, paperTheme} from './src/theme';
 
 // Services
 
@@ -95,15 +96,15 @@ const AppTabs = () => {
             } else if (route.name === 'Map') {
               iconName = focused ? 'map-marker' : 'map-marker-outline';
             } else if (route.name === 'Track') {
-              iconName = 'walk';
+              iconName = 'chart-line';
             } else if (route.name === 'Profile') {
               iconName = focused ? 'account' : 'account-outline';
             }
 
             return <Icon name={iconName} size={28} color={color} />;
           },
-          tabBarActiveTintColor: '#2E7D32',
-          tabBarInactiveTintColor: '#666666',
+          tabBarActiveTintColor: colors.pine,
+          tabBarInactiveTintColor: colors.muted,
           tabBarShowIcon: true,
           tabBarHideOnKeyboard: true,
           tabBarStyle: {
@@ -141,6 +142,7 @@ const AppTabs = () => {
           options={{
             title: 'HIKERPRO',
             tabBarLabel: '홈',
+            headerShown: false,
           }}
         />
         <Tab.Screen
@@ -149,14 +151,16 @@ const AppTabs = () => {
           options={{
             title: '지도',
             tabBarLabel: '지도',
+            headerShown: false,
           }}
         />
         <Tab.Screen
           name="Track"
           component={TrackingScreen}
           options={{
-            title: '활동 기록',
-            tabBarLabel: '활동 기록',
+            title: '기록',
+            tabBarLabel: '기록',
+            headerShown: false,
           }}
         />
         <Tab.Screen
@@ -210,7 +214,9 @@ const App = () => {
 
     return (
     <SafeAreaProvider>
-      <PaperProvider>
+      {/* 초록 머리글이 있는 화면용. 흰 바탕 화면(홈·지도·기록)은 화면 안에서 어두운 글자로 바꾼다 */}
+      <StatusBar barStyle="light-content" />
+      <PaperProvider theme={paperTheme}>
         <AppTabs />
       </PaperProvider>
     </SafeAreaProvider>

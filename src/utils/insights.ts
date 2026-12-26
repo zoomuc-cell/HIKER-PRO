@@ -357,3 +357,19 @@ export const parseWeeklyGoal = (raw: string | null): number => {
 
 export const goalProgress = (distanceM: number, goalKm: number) =>
   goalKm > 0 ? Math.min(1, num(distanceM) / (goalKm * 1000)) : 0;
+
+// 산 모양 그림용 높이(0~1). 고도 차이가 fullRangeM 보다 작으면 그만큼 낮게 그려
+// 평지에서 생기는 GPS 고도 오차가 큰 산처럼 보이지 않게 한다.
+export const terrainHeights = (altitudes: number[], fullRangeM: number): number[] => {
+  if (altitudes.length === 0) {
+    return [];
+  }
+  const values = altitudes.map(num);
+  const min = Math.min(...values);
+  const range = Math.max(Math.max(...values) - min, fullRangeM, 1);
+  return values.map(value => (value - min) / range);
+};
+
+// 기록 목록에 함께 저장하는 간단한 고도 모양 (m 단위 정수)
+export const profileAltitudes = (profile: ElevationProfile | null): number[] =>
+  profile ? profile.samples.map(sample => Math.round(sample.altitude)) : [];

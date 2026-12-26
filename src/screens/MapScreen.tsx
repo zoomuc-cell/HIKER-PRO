@@ -1,19 +1,24 @@
 import React, {useEffect, useState, useRef} from 'react';
-import {View, StyleSheet, Text, TouchableOpacity, Alert, Platform} from 'react-native';
+import {View, StatusBar, StyleSheet, Text, TouchableOpacity, Alert, Platform} from 'react-native';
+import {useIsFocused} from '@react-navigation/native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import MapView, {Marker, Polyline, PROVIDER_GOOGLE} from 'react-native-maps';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import LocationService from '../services/LocationService';
+import SosBar from '../components/SosBar';
+import {colors} from '../theme';
+
 type Coordinate = {
   latitude: number;
   longitude: number;
 };
 
-
-
 const MapScreen = ({route}: {route?: any}) => {
+  const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
   const mapRef = useRef<MapView | null>(null);
   const [currentLocation, setCurrentLocation] = useState<Coordinate | null>(null);
-  const [altitude, setAltitude] = useState(0);
+  const [altitude, setAltitude] = useState<number | null>(null);
   const [trail, setTrail] = useState<Coordinate[]>([]);
   const [accuracy, setAccuracy] = useState(999);
   const [locating, setLocating] = useState(false);
@@ -94,196 +99,89 @@ const MapScreen = ({route}: {route?: any}) => {
 
   return (
     <View style={styles.container}>
-      <MapView
-        ref={mapRef}
-        provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
-        style={styles.map}
-        initialRegion={{
-          latitude: 37.4449,
-          longitude: 127.1388,
-          latitudeDelta: 0.05,
-          longitudeDelta: 0.05,
-        }}
-        showsUserLocation={true}
-        showsMyLocationButton={false}>
-        
-        {/* ?깆궛 寃쎈줈 */}
-        {trail.length > 1 && (
-          <Polyline
-            coordinates={trail}
-            strokeColor="#2E7D32"
-            strokeWidth={4}
-          />
-        )}
+      {focused ? <StatusBar barStyle="dark-content" /> : null}
+      <View style={styles.mapArea}>
+        <MapView
+          ref={mapRef}
+          provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
+          style={styles.map}
+          initialRegion={{
+            latitude: 37.4449,
+            longitude: 127.1388,
+            latitudeDelta: 0.05,
+            longitudeDelta: 0.05,
+          }}
+          showsUserLocation={true}
+          showsMyLocationButton={false}>
+          {/* 지나온 길 */}
+          {trail.length > 1 && (
+            <Polyline coordinates={trail} strokeColor={colors.pine} strokeWidth={5} />
+          )}
+        </MapView>
 
-      </MapView>
-
-      {/* 怨좊룄 & GNSS ?뺣낫 */}
-      <View style={styles.altitudeCard}>
-        <Icon name="elevation-rise" size={24} color="#2E7D32" />
-        <View style={styles.altitudeInfo}>
-          <Text style={styles.altitudeText}>{altitude.toFixed(1)}m</Text>
+        {/* 고도와 위치 정확도. 위성 개수·GNSS 종류는 기기에서 실제로 알 수 없어 표시하지 않는다 */}
+        <View style={[styles.altitudeCard, {top: insets.top + 12}]}>
+          {altitude === null ? (
+            <Text style={styles.waitingText}>위치를 찾고 있어요</Text>
+          ) : (
+            <>
+              <Text style={styles.altitudeText}>고도 {altitude.toFixed(0)}m</Text>
+              {accuracy < 999 && (
+                <Text style={[styles.accuracyText, accuracy > 20 && styles.accuracyWeak]}>
+                  위치 오차 약 {Math.max(1, Math.round(accuracy))}m
+                </Text>
+              )}
+            </>
+          )}
         </View>
-        {/* 위성 개수·GNSS 종류는 기기에서 실제로 알 수 없어 표시하지 않고, 위치 정확도만 보여 준다 */}
-        {accuracy < 999 && (
-          <View style={styles.accuracyBadge}>
-            <Icon
-              name={accuracy <= 20 ? 'check-circle' : 'alert-circle-outline'}
-              size={16}
-              color={accuracy <= 20 ? '#4CAF50' : '#F57C00'}
-            />
-            <Text style={styles.accuracyText}>위치 정확도 ±{accuracy.toFixed(0)}m</Text>
-          </View>
-        )}
+
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="현위치로 이동"
+          style={styles.centerButton}
+          onPress={centerOnUser}>
+          <Icon name="crosshairs-gps" size={26} color={colors.pine} />
+          <Text style={styles.centerButtonText} maxFontSizeMultiplier={1.3}>
+            {locating ? '찾는 중' : '현위치'}
+          </Text>
+        </TouchableOpacity>
       </View>
-
-      {/* 以묒떖 踰꾪듉 */}
-      <TouchableOpacity style={[styles.centerButton, styles.centerButtonLabeled]} onPress={centerOnUser}>
-        <View style={styles.centerButtonDot} />
-        <Text style={styles.centerButtonText}>{locating ? '확인중' : '현위치'}</Text>
-      </TouchableOpacity>
-
-      {/* 위치 확인 중 안내 */}
-      {locating && (
-        <View style={styles.locatingBanner}>
-          <Text style={styles.locatingText}>현재 위치 확인 중...</Text>
-        </View>
-      )}
-
+      <SosBar />
     </View>
   );
 };
 
+const floating = {
+  backgroundColor: colors.white,
+  borderRadius: 14,
+  shadowColor: '#000',
+  shadowOffset: {width: 0, height: 2},
+  shadowOpacity: 0.25,
+  shadowRadius: 4,
+  elevation: 5,
+};
+
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  map: {
-    flex: 1,
-  },
-  altitudeCard: {
-    position: 'absolute',
-    top: 20,
-    left: 20,
-    backgroundColor: 'white',
-    padding: 12,
-    borderRadius: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  altitudeInfo: {
-    marginLeft: 8,
-    flexDirection: 'column',
-  },
-  altitudeText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  gnssRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 2,
-  },
-  gnssText: {
-    marginLeft: 4,
-    fontSize: 12,
-    color: '#4CAF50',
-    fontWeight: '600',
-  },
-  centerButtonLabeled: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  centerButtonDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#2E7D32',
-    marginBottom: 3,
-  },
-  locatingBanner: {
-    position: 'absolute',
-    alignSelf: 'center',
-    bottom: 110,
-    backgroundColor: 'rgba(0,0,0,0.75)',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 16,
-  },
-  locatingText: {
-    color: '#fff',
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  centerButtonText: {
-    fontSize: 10,
-    fontWeight: 'bold',
-    color: '#2E7D32',
-    marginTop: 1,
-  },
-  accuracyBadge: {
-    position: 'absolute',
-    top: -8,
-    right: -8,
-    backgroundColor: '#E8F5E9',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  accuracyText: {
-    marginLeft: 4,
-    fontSize: 10,
-    color: '#4CAF50',
-    fontWeight: 'bold',
-  },
-  gnssCard: {
-    position: 'absolute',
-    top: 140,
-    left: 20,
-    backgroundColor: 'white',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  gnssStatusText: {
-    marginLeft: 6,
-    fontSize: 12,
-    fontWeight: 'bold',
-    color: '#2196F3',
-  },
+  container: {flex: 1, backgroundColor: colors.white},
+  mapArea: {flex: 1},
+  map: {flex: 1},
+  altitudeCard: {...floating, position: 'absolute', left: 16, paddingHorizontal: 16, paddingVertical: 11},
+  altitudeText: {fontSize: 24, fontWeight: '800', color: colors.ink},
+  waitingText: {fontSize: 17, fontWeight: '700', color: colors.ink},
+  accuracyText: {fontSize: 15, fontWeight: '700', color: colors.pine},
+  accuracyWeak: {color: colors.sosDark},
   centerButton: {
+    ...floating,
     position: 'absolute',
-    bottom: 100,
-    right: 20,
-    backgroundColor: 'white',
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    justifyContent: 'center',
+    right: 16,
+    bottom: 16,
+    minHeight: 56,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
+    gap: 8,
   },
+  centerButtonText: {fontSize: 18, fontWeight: '800', color: colors.ink},
 });
 
 export default MapScreen;
-
-
